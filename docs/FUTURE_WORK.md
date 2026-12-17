@@ -1,11 +1,12 @@
-# Future Work
+# 후속 연구 방향
 
-1. Reduce exact greedy coverage cost and check whether candidate screening or approximate updates preserve selections and task scores.
-2. Test matched-budget base/tile allocations and report both candidate-relative retention and end-task scores.
-3. Study adaptive Sensitivity weights under a prespecified ablation, including the zero-weight and fixed-weight baselines.
-4. Identify input types in which Sensitivity changes selection or accuracy, using held-out annotations and fixed subgroup definitions.
-5. Compare efficient Diversity–Coverage combinations at matched wall time and token budget.
-6. Isolate how nonlinear projector stages change local geometry, separating feature-space observations from causal interventions.
-7. Repeat across architectures, benchmark splits and direct versus many-to-one mappings.
-8. Repeat seeds and define primary comparisons before evaluation, with uncertainty across runs and appropriate multiplicity controls.
+아래는 이번 실험에서 관찰한 결과를 바탕으로 제안하는 후속 연구 계획이다. 아직 수행하지 않았다.
 
+1. **Coverage 선택 비용 줄이기:** 후보를 미리 추리거나 근사 갱신을 사용하는 방법이 기존 선택 결과와 질문 응답 성능을 유지하는지 비교한다.
+2. **Base/Tile 토큰 배분:** 같은 전체 토큰 예산에서 Base와 Tile에 남길 비율을 조절한다. 각 view의 후보 대비 유지율과 실제 질문 응답 성능을 함께 평가한다.
+3. **적응형 Sensitivity:** 입력에 따라 민감도 가중치를 조절하는 방법을 연구한다. 가중치가 0인 방법과 고정 가중치 방법을 포함해 미리 정한 구성 요소별 비교로 검증한다.
+4. **입력 유형별 효과:** Sensitivity가 선택 결과나 정확도를 바꾸는 입력의 특징을 알아본다. 별도 검증용 주석과 사전에 정한 하위 집단을 사용한다.
+5. **Diversity와 Coverage의 효율적인 결합:** 동일한 토큰 예산 및 실제 wall time을 기준으로 두 요소의 결합 방법을 비교한다.
+6. **Projector의 역할:** 비선형 Projector 단계가 특징 공간의 국소 구조를 어떻게 바꾸는지 살펴본다. 단순 관찰과 원인을 검증하는 개입 실험을 구분한다.
+7. **일반화 검증:** 다른 모델 구조, 데이터 분할, 직접 매핑과 다대일 매핑에 대해 반복한다.
+8. **통계적 검증 강화:** 여러 Seed에서 반복하고 주 비교를 평가 전에 정의한다. 실행 간 불확실성과 다중 비교 문제도 고려한다.

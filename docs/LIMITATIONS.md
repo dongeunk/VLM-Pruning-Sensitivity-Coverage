@@ -1,8 +1,7 @@
-# Limitations
+# 연구의 한계
 
-- Results come from one small VLM and one main experimental seed. The work adapts components from ZOO-Prune and MMTok to a common OneVision candidate set.
-- The cohorts are fixed subsets. The 474-question COCO POPE-style set uses annotation-derived labels with no human review. Missing COCO annotations can create mislabeled negatives. The exposure audit covers known identifiers and available exact hashes from earlier records and cannot certify all historical exposure or near-duplicates.
-- GQA scoring was corrected after inspecting the experiment. Both scoring variants are preserved. Response format, spacing and ambiguous referents can affect exact match and TextVQA consensus scores. Bootstrap intervals reflect variability in evaluation images, with no multiple-comparison correction or uncertainty across experimental seeds.
-- Independent efficiency covers six representative questions on one GTX 1660 SUPER. PyTorch allocator peaks can exceed reported device capacity and cannot establish physical GPU residency. Some Windows dedicated/shared process samples are missing. Speedup is hardware- and workload-specific.
-- Mapping validation covers direct token IDs. Generalization to many-to-one interpolation remains unverified. Candidate-level sensitivity ranks were not retained. View-local visualization preserves overlap between the base view and tiles and does not establish causal links between selection location, base preference or task performance.
-
+- **모델 및 설정:** 하나의 소형 VLM과 하나의 주요 실험 Seed에서 얻은 결과다. ZOO-Prune과 MMTok의 일부 구성 요소를 공통 OneVision 토큰 후보에 맞게 적용한 실험이다.
+- **평가 데이터:** 고정된 데이터 부분집합을 사용했다. COCO 주석으로 별도 구성한 POPE 방식 474문항은 사람 정답 검토를 수행하지 않았다. COCO 주석에 객체가 빠진 경우 No 정답이 잘못 설정될 수 있다. 노출 감사는 기존 기록의 알려진 ID와 확인 가능한 정확한 해시를 기준으로 했으며, 미기록 과거 노출이나 모든 근접 중복의 부재를 보장하지 않는다.
+- **채점과 통계:** GQA는 본실험 결과 확인 이후 채점 규칙을 보정했다. 두 채점 규칙의 결과를 보존한다. 답변 형식, 띄어쓰기, 모호한 질문 대상은 문자열 일치 및 TextVQA 복수 정답 점수에 영향을 줄 수 있다. Bootstrap 신뢰구간은 평가 이미지 표본의 변동을 반영하며, 다중 비교 보정이나 실험 Seed 간 변동은 반영하지 않았다.
+- **효율성과 메모리:** 독립 효율성 평가는 GTX 1660 SUPER 한 대와 대표 6문항에 한정된다. PyTorch allocator의 메모리 최고값은 장치의 보고 용량을 넘을 수 있으며 실제 물리 GPU 메모리 상주량을 나타내지는 않는다. Windows 전용·공유 프로세스 메모리 샘플 중 일부는 누락됐다. 속도 배율은 하드웨어와 입력에 따라 달라진다.
+- **토큰 매핑 및 시각화:** 직접 매핑 ID만 검증했으며 다대일 보간으로의 일반화는 미검증이다. 후보별 Sensitivity 순위는 보존하지 않았다. Base view와 Tile은 서로 겹치는 이미지 내용을 포함하므로 각 view 내부의 격자 시각화만으로 선택 위치, Base 선호 및 질문 응답 성능의 인과관계를 확인할 수 없다.

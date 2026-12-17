@@ -1,10 +1,10 @@
-# Experiment Results
+# 실험 결과 및 통계 분석
 
-Phase 8 completed 18,258 generations across 1,074 questions. GQA was rescored post-hoc using pinned ZOO-Prune normalization. Results under both scoring rules and the independent efficiency protocol are retained.
+Phase 8 본실험은 1,074문항·18,258개 생성 조건을 완료했다. GQA는 실험 이후 고정된 ZOO-Prune 정규화 규칙으로 재채점했다. 두 채점 규칙의 성능표와 별도로 측정한 독립 효율성 결과를 모두 보존한다.
 
-## Final performance with corrected GQA
+## 1. 최종 성능 (GQA 사후 보정)
 
-| Retention | Method | POPE F1 | GQA Accuracy | TextVQA Accuracy | Avg. Rel. |
+| 토큰 유지율 | 방법 | POPE F1 | GQA 정확도 | TextVQA 정확도 | 평균 상대 성능 (Avg. Rel.) |
 |---:|---|---:|---:|---:|---:|
 | 11.1% | Full Model | 88.06% | 56.67% | 62.70% | 100.00% |
 | 11.1% | Random | 80.99% | 48.00% | 35.80% | 77.93% |
@@ -25,9 +25,9 @@ Phase 8 completed 18,258 generations across 1,074 questions. GQA was rescored po
 | 22.2% | Coverage-only Post | 86.12% | 52.33% | 55.83% | 93.07% |
 | 22.2% | Ours Post | 84.62% | 53.33% | 58.40% | 94.45% |
 
-## Original strict GQA scoring
+## 2. 기존 성능 (GQA 엄격 문자열 일치)
 
-| Retention | Method | POPE F1 | GQA Accuracy | TextVQA Accuracy | Avg. Rel. |
+| 토큰 유지율 | 방법 | POPE F1 | GQA 정확도 | TextVQA 정확도 | 평균 상대 성능 (Avg. Rel.) |
 |---:|---|---:|---:|---:|---:|
 | 11.1% | Full Model | 88.06% | 25.00% | 62.70% | 100.00% |
 | 11.1% | Random | 80.99% | 20.33% | 35.80% | 76.80% |
@@ -48,30 +48,30 @@ Phase 8 completed 18,258 generations across 1,074 questions. GQA was rescored po
 | 22.2% | Coverage-only Post | 86.12% | 20.33% | 55.83% | 89.40% |
 | 22.2% | Ours Post | 84.62% | 19.67% | 58.40% | 89.30% |
 
-## Paired image-cluster bootstrap
+## 3. 이미지 단위 비교와 95% 신뢰구간 (Paired Cluster Bootstrap)
 
-Entries are changes in percentage points followed by percentile 95% intervals. POPE reports F1. Avg. Rel. is the average of benchmark ratios to Full. We used 10,000 draws, seed 42, and did not adjust for multiple comparisons.
+각 칸은 두 방법의 성능 차이(%p)와 그에 대한 95% 백분위 신뢰구간이다. POPE에서는 F1을 사용한다. Avg. Rel.은 벤치마크별 Full 대비 점수 비율의 평균이다. 동일한 이미지를 방법 간 함께 뽑는 Bootstrap을 10,000회(Seed 42) 수행했으며 다중 비교 보정은 하지 않았다. 신뢰구간이 0을 포함하면 해당 표본으로는 성능 차이의 방향을 확실히 판단하기 어렵다.
 
-| Retention | Comparison (first minus second) | POPE F1 | GQA Accuracy | TextVQA Accuracy | Avg. Rel. |
+| 유지율 | 비교 (앞 방법 − 뒤 방법) | POPE F1 | GQA 정확도 | TextVQA 정확도 | 평균 상대 성능 |
 |---:|---|---:|---:|---:|---:|
-| 11.1% | Sensitivity-only ? Random | -6.05 [-10.81, -1.43] | -10.00 [-15.33, -5.00] | +5.20 [-0.37, +10.67] | -5.41 [-9.91, -0.85] |
-| 11.1% | Ours Post ? Ours Pre | -1.20 [-3.49, +1.09] | +3.33 [-1.00, +7.67] | +6.10 [+1.93, +10.37] | +4.75 [+1.34, +8.14] |
-| 11.1% | Coverage-only Post ? Coverage-only Pre | -0.40 [-2.65, +1.83] | +3.00 [-1.33, +7.33] | +4.10 [+0.00, +8.30] | +3.79 [+0.36, +7.15] |
-| 11.1% | Ours Post ? Coverage-only Post | -2.44 [-4.49, -0.48] | -1.67 [-5.33, +1.67] | +3.20 [-0.20, +6.60] | -0.20 [-3.03, +2.64] |
-| 11.1% | Coverage-only Post ? Diversity-only Post | +1.09 [-2.57, +4.56] | +5.33 [+0.67, +10.00] | +14.50 [+9.90, +19.33] | +11.26 [+7.39, +15.16] |
-| 11.1% | Ours Post ? ZOO-Prune Post | -0.87 [-3.96, +2.25] | +2.33 [-1.67, +6.67] | +11.93 [+7.17, +16.77] | +7.39 [+3.60, +11.17] |
-| 22.2% | Sensitivity-only ? Random | -2.82 [-6.47, +0.88] | -7.00 [-11.67, -2.67] | +5.47 [+0.17, +10.83] | -2.28 [-6.33, +1.82] |
-| 22.2% | Ours Post ? Ours Pre | -1.71 [-4.01, +0.55] | +2.33 [-1.33, +6.00] | +7.77 [+4.07, +11.50] | +4.86 [+1.80, +7.93] |
-| 22.2% | Coverage-only Post ? Coverage-only Pre | -1.20 [-3.40, +0.93] | +2.00 [-1.33, +5.33] | +7.57 [+3.53, +11.67] | +4.75 [+1.77, +7.82] |
-| 22.2% | Ours Post ? Coverage-only Post | -1.51 [-4.02, +0.89] | +1.00 [-2.00, +4.00] | +2.57 [-0.53, +5.73] | +1.38 [-1.16, +3.99] |
-| 22.2% | Coverage-only Post ? Diversity-only Post | -1.52 [-4.22, +1.03] | +4.00 [+0.00, +8.33] | +14.87 [+10.13, +19.80] | +9.68 [+6.11, +13.37] |
-| 22.2% | Ours Post ? ZOO-Prune Post | -1.03 [-3.34, +1.33] | +4.00 [+0.33, +8.00] | +10.53 [+6.33, +14.80] | +7.56 [+4.17, +10.89] |
+| 11.1% | Sensitivity-only − Random | -6.05 [-10.81, -1.43] | -10.00 [-15.33, -5.00] | +5.20 [-0.37, +10.67] | -5.41 [-9.91, -0.85] |
+| 11.1% | Ours Post − Ours Pre | -1.20 [-3.49, +1.09] | +3.33 [-1.00, +7.67] | +6.10 [+1.93, +10.37] | +4.75 [+1.34, +8.14] |
+| 11.1% | Coverage-only Post − Coverage-only Pre | -0.40 [-2.65, +1.83] | +3.00 [-1.33, +7.33] | +4.10 [+0.00, +8.30] | +3.79 [+0.36, +7.15] |
+| 11.1% | Ours Post − Coverage-only Post | -2.44 [-4.49, -0.48] | -1.67 [-5.33, +1.67] | +3.20 [-0.20, +6.60] | -0.20 [-3.03, +2.64] |
+| 11.1% | Coverage-only Post − Diversity-only Post | +1.09 [-2.57, +4.56] | +5.33 [+0.67, +10.00] | +14.50 [+9.90, +19.33] | +11.26 [+7.39, +15.16] |
+| 11.1% | Ours Post − ZOO-Prune Post | -0.87 [-3.96, +2.25] | +2.33 [-1.67, +6.67] | +11.93 [+7.17, +16.77] | +7.39 [+3.60, +11.17] |
+| 22.2% | Sensitivity-only − Random | -2.82 [-6.47, +0.88] | -7.00 [-11.67, -2.67] | +5.47 [+0.17, +10.83] | -2.28 [-6.33, +1.82] |
+| 22.2% | Ours Post − Ours Pre | -1.71 [-4.01, +0.55] | +2.33 [-1.33, +6.00] | +7.77 [+4.07, +11.50] | +4.86 [+1.80, +7.93] |
+| 22.2% | Coverage-only Post − Coverage-only Pre | -1.20 [-3.40, +0.93] | +2.00 [-1.33, +5.33] | +7.57 [+3.53, +11.67] | +4.75 [+1.77, +7.82] |
+| 22.2% | Ours Post − Coverage-only Post | -1.51 [-4.02, +0.89] | +1.00 [-2.00, +4.00] | +2.57 [-0.53, +5.73] | +1.38 [-1.16, +3.99] |
+| 22.2% | Coverage-only Post − Diversity-only Post | -1.52 [-4.22, +1.03] | +4.00 [+0.00, +8.33] | +14.87 [+10.13, +19.80] | +9.68 [+6.11, +13.37] |
+| 22.2% | Ours Post − ZOO-Prune Post | -1.03 [-3.34, +1.33] | +4.00 [+0.33, +8.00] | +10.53 [+6.33, +14.80] | +7.56 [+4.17, +10.89] |
 
-## Base / AnyRes distribution
+## 4. Base view / AnyRes Tile 토큰 분포
 
-Each cell below is the percent of selected tokens in the base view. Aggregation weights question and token counts, so the six POPE questions per image remain in the denominator. The detailed CSV includes eligible base share and retention within each view type.
+아래 값은 선택된 토큰 전체에서 Base view 토큰이 차지하는 비율이다. 문항별 토큰을 합산하므로 POPE의 이미지당 여섯 질문을 모두 분모에 포함한다. 상세 CSV에는 원래 선택 후보 중 Base 비중과 각 view 유형 내의 유지율도 기록했다.
 
-| Retention | Method | POPE | GQA | TextVQA |
+| 유지율 | 방법 | POPE | GQA | TextVQA |
 |---:|---|---:|---:|---:|
 | 11.1% | Random | 30.0% | 34.2% | 13.5% |
 | 11.1% | Sensitivity-only | 79.1% | 80.7% | 47.8% |
@@ -90,21 +90,21 @@ Each cell below is the percent of selected tokens in the base view. Aggregation 
 | 22.2% | Ours Pre | 42.3% | 51.6% | 23.7% |
 | 22.2% | Ours Post | 43.8% | 53.0% | 25.3% |
 
-## Independent efficiency
+## 5. 독립 추론 효율성
 
-The detailed table records the median and range of three isolated requests per condition, Full-relative speedup for the same question, and vision/projector, Sensitivity, Similarity/Coverage, selection, prefill and decode timings. CUDA allocator peaks and Windows process samples have separate columns.
+상세 표는 조건마다 독립 실행한 세 번의 추론 시간 중앙값과 범위, 같은 문항 Full 대비 속도 배율, Vision/Projector, Sensitivity, 유사도/Coverage, 토큰 선택, Prefill(입력 처리) 및 Decode(답변 생성)의 시간을 기록한다. CUDA allocator의 메모리 최고값과 Windows 프로세스 메모리 샘플은 별도 열에 기록한다. 아래는 TextVQA의 토큰 수 90분위 대표 문항, 22.2% 유지율 결과다.
 
-| TextVQA p90 | E2E median (s) | Speedup vs Full | Sensitivity (ms) | Similarity/Coverage (ms) | Selection (ms) | Prefill (ms) | Decode (ms) |
+| TextVQA p90 | 전체 시간 중앙값 (초) | Full 대비 배율 | 민감도 (ms) | 유사도/Coverage (ms) | 선택 (ms) | Prefill (ms) | Decode (ms) |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Full | 49.00 | 1.00 | ? | ? | ? | 37597.49 | 25.81 |
+| Full | 49.00 | 1.00 | — | — | — | 37597.49 | 25.81 |
 | ZOO-Prune Post | 15.08 | 3.25 | 1228.59 | 25.98 | 122.14 | 2221.73 | 21.56 |
-| Coverage-only Post | 17.55 | 2.79 | ? | 32.51 | 3890.81 | 2215.18 | 22.32 |
+| Coverage-only Post | 17.55 | 2.79 | — | 32.51 | 3890.81 | 2215.18 | 22.32 |
 | Ours Post | 18.89 | 2.59 | 1227.84 | 33.18 | 3907.53 | 2222.04 | 21.77 |
 
-## Source tables
+## 6. 원본 집계 자료
 
-- [Final performance, both scoring rules](../results/FINAL_PERFORMANCE.csv)
-- [Focal bootstrap intervals](../results/FOCAL_BOOTSTRAP.csv)
-- [Base and tile denominators and retention](../results/BASE_TILE_AGGREGATES.csv)
-- [Six-question independent efficiency summary](../results/INDEPENDENT_EFFICIENCY_SUMMARY.csv)
-- [Verification and source digests](../results/VERIFICATION.json)
+- [두 가지 채점 규칙의 최종 성능](../results/FINAL_PERFORMANCE.csv)
+- [주요 비교의 Bootstrap 신뢰구간](../results/FOCAL_BOOTSTRAP.csv)
+- [Base와 Tile의 분모 및 유지율](../results/BASE_TILE_AGGREGATES.csv)
+- [대표 6문항의 독립 효율성 집계](../results/INDEPENDENT_EFFICIENCY_SUMMARY.csv)
+- [검산 및 원본 해시](../results/VERIFICATION.json)
