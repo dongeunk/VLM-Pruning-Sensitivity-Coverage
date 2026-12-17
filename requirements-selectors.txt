@@ -1,0 +1,4 @@
+numpy==2.4.6
+scipy==1.17.1
+# Use the PyTorch distribution for the target system. Observed environment: 2.13.0+cu126.
+torch==2.13.0

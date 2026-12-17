@@ -1,0 +1,26 @@
+{
+  "attention": "sdpa",
+  "benchmarks": [
+    "https://github.com/RUCAIBox/POPE",
+    "https://cs.stanford.edu/~dorarad/gqa/download.html",
+    "https://textvqa.org/dataset/"
+  ],
+  "bootstrap_repeats": 10000,
+  "cohorts": {
+    "GQA": 300,
+    "POPE_style": 474,
+    "TextVQA": 300
+  },
+  "content_budgets": [
+    "1/9",
+    "2/9"
+  ],
+  "model_dtype": "float16",
+  "model_id": "llava-hf/llava-onevision-qwen2-0.5b-ov-hf",
+  "revision": "74dd0bf867a4cda7950c17663794267c60cf4b40",
+  "selector_seed": 42,
+  "sensitivity_dtype": "float32",
+  "sensitivity_h": 0.01,
+  "sensitivity_m": 64,
+  "vision_coverage_tau": 0.2
+}

@@ -1,0 +1,147 @@
+{
+  "case_details_rows": 135,
+  "cases": 15,
+  "conditions": {
+    "GQA": 5100,
+    "POPE": 8058,
+    "TextVQA": 5100
+  },
+  "efficiency": {
+    "allocator_peak_bytes": 7451336704,
+    "device_total_bytes": 6442123264,
+    "failures": 0,
+    "measured": 306,
+    "oom_warnings": 0,
+    "warmups": 102,
+    "windows_missing_measured": 9
+  },
+  "expected_base_11_1": {
+    "GQA Coverage-only Post": [
+      41.1,
+      41.1,
+      true
+    ],
+    "GQA Diversity-only Post": [
+      23.4,
+      23.4,
+      true
+    ],
+    "GQA Ours Post": [
+      62.5,
+      62.5,
+      true
+    ],
+    "GQA Random": [
+      34.2,
+      34.2,
+      true
+    ],
+    "GQA Sensitivity-only": [
+      80.7,
+      80.7,
+      true
+    ],
+    "GQA ZOO-Prune Post": [
+      52.9,
+      52.9,
+      true
+    ],
+    "POPE Coverage-only Post": [
+      32.5,
+      32.5,
+      true
+    ],
+    "POPE Diversity-only Post": [
+      19.6,
+      19.6,
+      true
+    ],
+    "POPE Ours Post": [
+      51.9,
+      51.9,
+      true
+    ],
+    "POPE Random": [
+      30.0,
+      30.0,
+      true
+    ],
+    "POPE Sensitivity-only": [
+      79.1,
+      79.1,
+      true
+    ],
+    "POPE ZOO-Prune Post": [
+      45.3,
+      45.3,
+      true
+    ],
+    "TextVQA Coverage-only Post": [
+      17.6,
+      17.6,
+      true
+    ],
+    "TextVQA Diversity-only Post": [
+      14.7,
+      14.7,
+      true
+    ],
+    "TextVQA Ours Post": [
+      26.9,
+      26.9,
+      true
+    ],
+    "TextVQA Random": [
+      13.5,
+      13.5,
+      true
+    ],
+    "TextVQA Sensitivity-only": [
+      47.8,
+      47.8,
+      true
+    ],
+    "TextVQA ZOO-Prune Post": [
+      28.0,
+      28.0,
+      true
+    ]
+  },
+  "gqa_source": {
+    "hf_exact_match_source_revision": "4e8f692fa2bc6f54f70b617b37c7301c8ecb93af",
+    "hf_metric_settings": {
+      "ignore_case": true,
+      "ignore_punctuation": true
+    },
+    "official_source_split": "testdev_balanced_instructions / testdev",
+    "post_hoc": true,
+    "prediction_outer_strip": "ZOO-Prune api/task.py generate_until process_results",
+    "scored_phase8_split": "balanced validation",
+    "sources": {
+      "gqa.yaml": {
+        "sha256": "0da7825ff3228c977d424f52f933c0a312c8856788d9b438d696c6733689d2c4",
+        "url": "https://raw.githubusercontent.com/AIM-SKKU/ZOO-Prune/c7d05ca3a12a23f3138efd9c021445e2939d8d4f/lmms_eval/tasks/gqa/gqa.yaml"
+      },
+      "hf_exact_match.py": {
+        "sha256": "fd585beeb12df6ea93c99fcfbedf4374d3f5e5778ab91c93ada701ff176e53f1",
+        "url": "https://huggingface.co/spaces/evaluate-metric/exact_match/resolve/4e8f692fa2bc6f54f70b617b37c7301c8ecb93af/exact_match.py"
+      },
+      "zoo_metrics.py": {
+        "sha256": "30fe15b3f9b8cb3a12d6fc462d10bb5535a5abaa648b091e3065a94cc1308aaa",
+        "url": "https://raw.githubusercontent.com/AIM-SKKU/ZOO-Prune/c7d05ca3a12a23f3138efd9c021445e2939d8d4f/lmms_eval/api/metrics.py"
+      },
+      "zoo_task.py": {
+        "sha256": "2824d524a91131b8478197c0fa44cf1e6dbb56e96d7e7f5b28026f536f4dac2e",
+        "url": "https://raw.githubusercontent.com/AIM-SKKU/ZOO-Prune/c7d05ca3a12a23f3138efd9c021445e2939d8d4f/lmms_eval/api/task.py"
+      }
+    },
+    "zoo_hf_loader_pins_metric_revision": false,
+    "zoo_prune_revision": "c7d05ca3a12a23f3138efd9c021445e2939d8d4f"
+  },
+  "phase8_manifest_sha256": "5e7a3da37c6966bdeef071c4cf0bd7c6d36b346a3b18dacc372de9f6711ee2eb",
+  "question_counts": {
+    "GQA": 300,
+    "POPE": 474,
+    "TextVQA": 300
+  }
+}
