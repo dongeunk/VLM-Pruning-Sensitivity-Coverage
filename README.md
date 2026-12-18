@@ -113,7 +113,7 @@ Coverage-only와 Diversity-only는 각 선택 기준을 Sensitivity 없이 적�
 - **Coverage vs. Diversity:** Coverage-only Post는 TextVQA에서 두 유지율 모두 큰 성능 향상을 보였다.
 - **Ours Post vs. ZOO-Prune Post:** GQA와 TextVQA에서는 성능이 높았지만 POPE 방식에서는 소폭 낮았다.
 - **Ours Post vs. Ours Pre:** Post에서 GQA와 TextVQA 성능은 높았지만 POPE 방식에서는 낮았다.
-- **Sensitivity 추가 효과:** Coverage-only Post에 Sensitivity를 더한 Ours Post는 TextVQA에서 두 유지율 모두 개선됐으나 통계적으로 유의하지 않았다. 반면 POPE 방식의 11.1% 유지율에서는 유의한 성능 하락이 관찰됐다(95% 신뢰구간 [−4.49, −0.48]%p).
+- **Sensitivity 추가 효과:** Coverage-only Post에 Sensitivity를 더한 Ours Post는 TextVQA에서 두 유지율 모두 개선됐으나 통계적으로 유의하지 않았다.
 
 TextVQA에서 Sensitivity 추가 효과를 제외한 앞의 세 비교는 두 유지율 모두 95% 신뢰구간이 0을 제외했다. Ours Post와 ZOO-Prune Post의 차이는 GQA에서는 22.2% 조건에서만 0을 제외했고, POPE 방식에서는 두 유지율 모두 0을 포함했다. 위 유의성 판단에는 다중 비교 보정을 적용하지 않았다.
 
