@@ -4,16 +4,18 @@
 
 시각언어모델(VLM)의 추론 효율화를 위해 [ZOO-Prune](https://arxiv.org/abs/2509.24837)의 **Sensitivity(민감도)**와 [MMTok](https://arxiv.org/abs/2508.18264)의 **Coverage(커버리지)**를 결합하고, 각 요소가 실제로 성능 향상에 기여하는지 검증한 개인 연구 프로젝트다.
 
-**LLaVA-OneVision Qwen2-0.5B · 3개 평가 데이터 · 1,074문항 · 18,258개 추론 조건**
+**LLaVA-OneVision Qwen2-0.5B · POPE 방식 / GQA / TextVQA · 1,074문항 · 18,258개 추론 조건**
 
 ## 1. 핵심 결과
 
+평균 상대 성능(Avg. Rel.)은 세 벤치마크에서 각각 토큰을 제거하지 않은 Full 모델의 성능을 100%로 두고, 상대 성능을 평균한 값이다. 정답률과는 다른 지표다.
+
 | 연구 질문 | 실험에서 확인한 결과 |
 |---|---|
-| Coverage가 Diversity보다 효과적인가? | Coverage 단독이 평균 상대 성능에서 **+11.26%p / +9.68%p** 높았다. |
+| Coverage가 Diversity보다 효과적인가? | Coverage-only Post가 Diversity-only Post보다 평균 상대 성능에서 **+11.26%p / +9.68%p** 높았다. |
 | Sensitivity와 결합할 때 Coverage가 Diversity보다 효과적인가? | Ours Post(Sensitivity + Coverage)가 ZOO-Prune 기반 비교군(Sensitivity + Diversity)보다 평균 상대 성능에서 **+7.39%p / +7.56%p** 높았다. |
 | Sensitivity를 추가하면 어떤 효과가 있는가? | Coverage 단독 대비 평균 상대 성능의 유의한 개선은 확인되지 않았으나(−0.20%p / +1.38%p), TextVQA에서는 **+3.20%p / +2.57%p**의 향상이 관찰됐다(두 유지율 모두 통계적으로 유의하지 않음). |
-| Coverage를 Projector 전후 중 어디에서 계산하는 것이 좋은가? | 결합 방법의 Post(Projector 이후)가 Pre(Projector 이전) 보다 **+4.75%p / +4.86%p** 높았다. |
+| Coverage를 Projector 전후 중 어디에서 계산하는 것이 좋은가? | Ours Post가 Ours Pre보다 평균 상대 성능에서 **+4.75%p / +4.86%p** 높았다. |
 
 수치는 내용 시각 토큰을 각각 **11.1% / 22.2%** 남긴 조건의 차이다. 이 실험에서는 Coverage의 기여가 비교적 명확했으며, Sensitivity의 추가 효과는 벤치마크에 따라 다른 양상을 보였다.
 
@@ -25,7 +27,7 @@
 
 전체 가지치기 방법 중에서는 11.1%에서 Coverage-only Post(88.80%), 22.2%에서 Ours Post(94.45%)가 가장 높은 평균 상대 성능을 기록했다.
 
-평균 상대 성능(Avg. Rel.)은 각 벤치마크의 점수를 가지치기하지 않은 Full의 점수로 나눈 뒤 평균한 값이다. **94.45%는 세 평가의 Full 대비 상대 성능이지, 정답률 94.45%가 아니다.** 결과는 아래에 명시한 단일 모델과 고정 평가 부분집합에 한정된다.
+결과는 아래에 명시한 단일 모델과 고정 평가 부분집합에 한정된다.
 
 ## 2. 연구 배경과 가설
 
@@ -55,7 +57,7 @@ VLM은 이미지를 여러 시각 토큰으로 변환해 언어모델에 전달�
 
 ### Pre / Post: Coverage를 계산하는 위치
 
-**Pre**는 Projector 입력 X에서, **Post**는 Projector 출력 Y에서 Coverage 또는 Diversity를 계산하는 조건이다. 아래 세 결합 방법은 동일한 Sensitivity를 사용한다.
+**Pre와 Post**는 Coverage를 계산할 때 Projector 입력 X(Pre)와 출력 Y(Post) 중 어느 특징을 사용하는지 구분한 것이다. ZOO-Prune Post는 Projector 출력 Y에서 Diversity를 계산하며, 아래 세 결합 방법은 동일한 Sensitivity를 사용한다.
 
 ![ZOO-Prune Post, Ours Pre, Ours Post의 특징 공간 및 토큰 선택 방식 비교](figures/overview/pruning_methods_comparison.svg)
 
@@ -96,6 +98,17 @@ Coverage-only와 Diversity-only는 각 선택 기준을 Sensitivity 없이 적�
 | Ours Post − Coverage-only Post | −0.20 [−3.03, 2.64] | +1.38 [−1.16, 3.99] |
 
 동일한 이미지를 방법 간 함께 재추출하여 성능 차이를 계산했다. 다중 비교 보정은 적용하지 않았다. Sensitivity 추가 효과의 두 신뢰구간은 0을 포함하므로 효과가 없다고 단정할 수도, 효과가 있다고 확정할 수도 없다. Coverage와 Post에 대한 긍정적인 차이 역시 현재 평가 표본에 한정된다.
+
+**Sensitivity 추가 효과 (Ours Post − Coverage-only Post)**
+
+| 벤치마크 | 11.1% 유지 | 22.2% 유지 |
+|---|---:|---:|
+| POPE 방식 (F1) | −2.44%p | −1.51%p |
+| GQA (정확도) | −1.67%p | +1.00%p |
+| TextVQA (VQA 정확도) | **+3.20%p** | **+2.57%p** |
+| 평균 상대 성능 | −0.20%p | +1.38%p |
+
+Sensitivity의 추가 효과는 벤치마크마다 다르게 나타났다. TextVQA에서는 두 유지율 모두 성능 향상이 관찰됐으나 통계적으로 유의하지 않았으며, POPE 방식에서는 11.1% 유지율에서 유의한 성능 하락이 관찰됐다(95% 신뢰구간 [−4.49, −0.48]%p, 다중 비교 보정 전). 이를 바탕으로 어떤 질문이나 입력 조건에서 Sensitivity가 효과적인지 후속 연구에서 검증하고자 한다.
 
 ### 4.2 벤치마크에 따라 성능 향상에 차이가 있었는가?
 
