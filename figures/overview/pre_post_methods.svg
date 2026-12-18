@@ -6,7 +6,7 @@
 <rect x="12" y="12" width="286" height="444" rx="12" fill="#f8fafc" stroke="#cbd5e1"/>
 <text x="155" y="42" text-anchor="middle" font-size="21" font-weight="700" fill="#172633">ZOO-Prune Post</text>
 <rect x="26" y="63" width="258" height="58" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
-<text x="155" y="98" text-anchor="middle" font-size="17" font-weight="500" fill="#172633">비전 인코더 출력 X</text>
+<text x="155" y="98" text-anchor="middle" font-size="17" font-weight="500" fill="#172633">Vision Encoder Output X</text>
 <path d="M155 125 V141" stroke="#64748b" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/>
 <rect x="26" y="147" width="258" height="44" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
 <text x="155" y="175" text-anchor="middle" font-size="17" font-weight="500" fill="#172633">Projector</text>
@@ -24,7 +24,7 @@
 <rect x="322" y="12" width="286" height="444" rx="12" fill="#f8fafc" stroke="#cbd5e1"/>
 <text x="465" y="42" text-anchor="middle" font-size="21" font-weight="700" fill="#172633">Ours Pre</text>
 <rect x="336" y="63" width="258" height="58" rx="8" fill="#e6f0ff" stroke="#2563eb" stroke-width="2"/>
-<text x="465" y="88" text-anchor="middle" font-size="17" font-weight="500" fill="#1e40af">비전 인코더 출력 X</text>
+<text x="465" y="88" text-anchor="middle" font-size="17" font-weight="500" fill="#1e40af">Vision Encoder Output X</text>
 <text x="465" y="109" text-anchor="middle" font-size="16" font-weight="700" fill="#1e40af">Coverage 계산</text>
 <path d="M465 125 V141" stroke="#64748b" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/>
 <rect x="336" y="147" width="258" height="44" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
@@ -42,7 +42,7 @@
 <rect x="632" y="12" width="286" height="444" rx="12" fill="#f8fafc" stroke="#cbd5e1"/>
 <text x="775" y="42" text-anchor="middle" font-size="21" font-weight="700" fill="#172633">Ours Post</text>
 <rect x="646" y="63" width="258" height="58" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
-<text x="775" y="98" text-anchor="middle" font-size="17" font-weight="500" fill="#172633">비전 인코더 출력 X</text>
+<text x="775" y="98" text-anchor="middle" font-size="17" font-weight="500" fill="#172633">Vision Encoder Output X</text>
 <path d="M775 125 V141" stroke="#64748b" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/>
 <rect x="646" y="147" width="258" height="44" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
 <text x="775" y="175" text-anchor="middle" font-size="17" font-weight="500" fill="#172633">Projector</text>
