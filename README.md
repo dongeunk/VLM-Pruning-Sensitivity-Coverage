@@ -72,7 +72,7 @@ Ours Pre와 Ours Post는 모두 Projector 입력에 작은 변화를 주고 출�
 
 세 방법은 동일한 Sensitivity를 사용한다. 아래 그림에서 색이 있는 부분은 Diversity 또는 Coverage를 계산할 때 사용하는 특징 공간이다.
 
-![ZOO-Prune Post, Ours Pre, Ours Post의 특징 공간 및 토큰 선택 방식 비교](figures/overview/pre_post_methods.svg)
+![ZOO-Prune Post, Ours Pre, Ours Post의 특징 공간 및 토큰 선택 방식 비교](figures/overview/pruning_methods_comparison.svg)
 
 ZOO-Prune Post와 Ours Post를 비교하면 **같은 특징 공간에서 Diversity와 Coverage의 차이**를 확인할 수 있고, Ours Pre와 Ours Post를 비교하면 **Coverage 계산 위치의 차이**를 확인할 수 있다. 세 방법 모두 같은 토큰 후보와 예산을 사용하고, 선택한 ID에 해당하는 Projector 출력 Y를 언어모델에 전달한다. Pre에서도 전체 후보에 대해 Projector 연산을 수행한다. 이미지 줄바꿈과 텍스트 토큰은 보존하므로 11.1%, 22.2%는 전체 언어모델 입력 길이가 아닌 내용 시각 토큰 기준이다.
 
