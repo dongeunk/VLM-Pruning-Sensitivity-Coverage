@@ -134,7 +134,7 @@ TextVQA에서는 Sensitivity를 제외한 Coverage-only Post도 Diversity-only P
 
 ### 4.3 Sensitivity는 어떤 토큰에 집중하는가?
 
-OneVision은 고해상도 이미지를 두 가지 방식으로 처리한다.
+실험에 사용한 **LLaVA-OneVision Qwen2-0.5B** 모델은 고해상도 이미지를 두 가지 방식으로 처리한다.
 
 - **Base view:** 이미지 전체를 축소한 것으로, 전체적인 장면과 맥락을 파악하는 데 도움이 된다.
 - **Tile:** 이미지를 여러 영역으로 나눈 것으로, 작은 물체나 글자 등 세부 정보를 파악하는 데 도움이 된다.
