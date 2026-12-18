@@ -68,21 +68,40 @@ Projector는 비전 인코더에서 나온 시각 토큰의 특징(X)을 언어�
 
 Ours Pre와 Ours Post는 모두 Projector 입력에 작은 변화를 주고 출력 변화량을 측정하는 동일한 Sensitivity를 사용한다. 두 방법의 차이는 Coverage를 계산할 때 X와 Y 중 어느 쪽을 사용하는지뿐이다. 참고로 Diversity-only Post와 ZOO-Prune Post는 Projector 출력 Y에서 Diversity를 계산한다.
 
+**세 결합 방법 비교: ZOO-Prune 기반 비교군과 Ours**
+
+세 방법은 동일한 Sensitivity를 사용한다. 아래 그림에서 색이 있는 부분은 Diversity 또는 Coverage를 계산할 때 사용하는 특징 공간이다.
+
 ```mermaid
-flowchart TD
-    I["이미지"] --> V["비전 인코더"]
-    V --> X["Pre 특징 X"]
-    X --> P["Projector"]
-    P --> Y["Post 특징 Y"]
-    X -. "Coverage 계산 (Pre)" .-> S["토큰 선택 (동일 후보·예산)"]
-    Y -. "Coverage 계산 (Post)" .-> S
-    S --> ID["유지할 토큰 ID"]
-    Y --> T["선택된 Post 특징"]
-    ID --> T
-    T --> L["언어모델"]
+flowchart LR
+    subgraph ZOO["ZOO-Prune Post"]
+      direction TB
+      ZX["비전 인코더 출력 X"] --> ZP["Projector"]
+      ZP --> ZY["Projector 출력 Y<br/>Diversity 계산"]
+      ZY --> ZS["Sensitivity + Diversity<br/>토큰 선택"]
+      ZS --> ZL["선택된 Y를 LLM에 전달"]
+    end
+    subgraph PRE["Ours Pre"]
+      direction TB
+      AX["비전 인코더 출력 X<br/>Coverage 계산"] --> AP["Projector"]
+      AP --> AY["Projector 출력 Y"]
+      AY --> AS["Sensitivity + Coverage<br/>토큰 선택"]
+      AS --> AL["선택된 Y를 LLM에 전달"]
+    end
+    subgraph POST["Ours Post"]
+      direction TB
+      BX["비전 인코더 출력 X"] --> BP["Projector"]
+      BP --> BY["Projector 출력 Y<br/>Coverage 계산"]
+      BY --> BS["Sensitivity + Coverage<br/>토큰 선택"]
+      BS --> BL["선택된 Y를 LLM에 전달"]
+    end
+    classDef diversity fill:#fff2df,stroke:#b45309,color:#78350f,stroke-width:2px
+    classDef coverage fill:#e8f1ff,stroke:#2563eb,color:#1e3a8a,stroke-width:2px
+    class ZY diversity
+    class AX,BY coverage
 ```
 
-두 조건 모두 같은 토큰 후보와 예산을 사용하고, 선택한 ID에 해당하는 Post 특징을 언어모델에 전달한다. Pre가 Projector 연산을 생략한다는 의미는 아니다. 이미지 줄바꿈과 텍스트 토큰은 보존하므로 11.1%, 22.2%는 전체 언어모델 입력 길이가 아닌 내용 시각 토큰 기준이다.
+ZOO-Prune Post와 Ours Post를 비교하면 **같은 특징 공간에서 Diversity와 Coverage의 차이**를 확인할 수 있고, Ours Pre와 Ours Post를 비교하면 **Coverage 계산 위치의 차이**를 확인할 수 있다. 세 방법 모두 같은 토큰 후보와 예산을 사용하고, 선택한 ID에 해당하는 Projector 출력 Y를 언어모델에 전달한다. Pre에서도 전체 후보에 대해 Projector 연산을 수행한다. 이미지 줄바꿈과 텍스트 토큰은 보존하므로 11.1%, 22.2%는 전체 언어모델 입력 길이가 아닌 내용 시각 토큰 기준이다.
 
 [자세한 방법론 및 수식](docs/METHODOLOGY.md)
 
