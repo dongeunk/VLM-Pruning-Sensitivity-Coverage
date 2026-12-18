@@ -26,7 +26,7 @@ uⱼ는 독립적으로 뽑은 가우시안 벡터를 길이 1로 정규화한 �
 
 Phase 3의 두 프로브에서는 FP16 교란 입력 원소의 약 71–74%가 반올림으로 인해 원래 값과 같아졌다. 선택한 교란 크기에서 FP32 계산을 사용하면 이 문제가 완화됐다. 퇴화하지 않는 민감도 점수는 Min-Max 방식으로 0~1 범위의 가중치 wᵢ로 정규화한다. 유한하지 않거나 거의 일정한 점수는 기존 예외 방지 로직으로 처리한다.
 
-이 값은 Projector의 출력 변화량을 나타낸다. 질문에 직접적으로 얼마나 중요한 토큰인지를 검증한 점수는 아니다.
+이 값은 Projector의 출력 변화량을 나타낸다. 질문에 직접적으로 얼마나 중요한 토큰인지를 검증한 점수는 아니다. Ours Pre와 Ours Post는 같은 후보별 Sensitivity 점수를 사용한다. Pre/Post에 따라 Sensitivity 계산 위치나 교란 방법이 바뀌지 않는다.
 
 [ZOO-Prune §3.3](https://arxiv.org/html/2509.24837#S3.SS3) · [고정 ZOO-Prune 구현](https://github.com/AIM-SKKU/ZOO-Prune/blob/c7d05ca3a12a23f3138efd9c021445e2939d8d4f/LLaVA/llava/model/llava_arch.py) · [공개 Sensitivity 코드](../src/pruning/sensitivity.py)
 
@@ -64,7 +64,7 @@ $$
 - **Coverage-only:** 한계 이득이 가장 큰 후보를 하나씩 추가한다.
 - **Ours(결합 방법):** 민감도가 가장 큰 후보부터 시작한다. 이후에는 한계 이득에 민감도 가중치 wⱼ를 곱한 값이 가장 큰 후보를 하나씩 추가한다.
 
-동일한 원래 토큰 ID에서 Projector 이전(X, Pre)과 이후(Y, Post)의 특징을 비교한다. MMTok 대조에서는 공통 소규모 입력의 Vision–Vision 행렬, 한계 이득 및 선택 순서를 검증했다. Text–Vision Coverage, 멀티모달 가중치 및 MMTok의 원래 전체 실행 경로는 검증 범위 밖이다. [MMTok §3.1.2](https://arxiv.org/html/2508.18264) · [고정 MMTok 코드](https://github.com/Ironieser/MMTok/blob/8e2686836ed5bbe05d064f1d1c20e50c73c70b94/mmtok/core/semantic_selector.py#L104-L118) · [공개 Coverage 코드](../src/pruning/coverage.py)
+**Coverage Pre/Post 비교:** Pre는 zᵢ를 Projector 입력 X에서, Post는 Projector 출력 Y에서 얻는다. 같은 원래 토큰 ID와 예산, Coverage 목적함수 및 온도(0.2)를 사용한다. Ours에서는 Sensitivity 점수도 동일하게 유지하고 Coverage 계산에 쓰는 특징만 바꾼다. Coverage-only에는 Sensitivity가 없다. 어느 조건이든 선택한 ID의 Projector 출력 Y를 LLM에 전달한다. MMTok 대조에서는 공통 소규모 입력의 Vision–Vision 행렬, 한계 이득 및 선택 순서를 검증했다. Text–Vision Coverage, 멀티모달 가중치 및 MMTok의 원래 전체 실행 경로는 검증 범위 밖이다. [MMTok §3.1.2](https://arxiv.org/html/2508.18264) · [고정 MMTok 코드](https://github.com/Ironieser/MMTok/blob/8e2686836ed5bbe05d064f1d1c20e50c73c70b94/mmtok/core/semantic_selector.py#L104-L118) · [공개 Coverage 코드](../src/pruning/coverage.py)
 
 ## 5. 계산 비용
 
