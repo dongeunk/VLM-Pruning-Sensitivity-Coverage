@@ -57,24 +57,16 @@ VLM은 이미지를 여러 시각 토큰으로 변환해 언어모델에 전달�
 
 ### Pre / Post: Coverage를 계산하는 위치
 
-Projector는 비전 인코더에서 나온 시각 토큰의 특징(X)을 언어모델이 사용할 특징(Y)으로 변환한다. 본 연구의 Coverage Pre/Post 비교에서는 **Sensitivity가 아니라 Coverage 계산에 사용하는 특징만 바꾼다.**
-
-| 방법 | Coverage 계산에 사용하는 특징 | Sensitivity |
-|---|---|---|
-| Coverage-only Pre | Projector 입력 X | 사용하지 않음 |
-| Coverage-only Post | Projector 출력 Y | 사용하지 않음 |
-| Ours Pre | Projector 입력 X | 사용함 |
-| Ours Post | Projector 출력 Y | 사용함 |
-
-Ours Pre와 Ours Post는 모두 Projector 입력에 작은 변화를 주고 출력 변화량을 측정하는 동일한 Sensitivity를 사용한다. 두 방법의 차이는 Coverage를 계산할 때 X와 Y 중 어느 쪽을 사용하는지뿐이다. 참고로 Diversity-only Post와 ZOO-Prune Post는 Projector 출력 Y에서 Diversity를 계산한다.
-
-**세 결합 방법 비교: ZOO-Prune 기반 비교군과 Ours**
-
-세 방법은 동일한 Sensitivity를 사용한다. 아래 그림에서 색이 있는 부분은 Diversity 또는 Coverage를 계산할 때 사용하는 특징 공간이다.
+**Pre**는 Projector 입력 X에서, **Post**는 Projector 출력 Y에서 Coverage 또는 Diversity를 계산하는 조건이다. 아래 세 결합 방법은 동일한 Sensitivity를 사용한다.
 
 ![ZOO-Prune Post, Ours Pre, Ours Post의 특징 공간 및 토큰 선택 방식 비교](figures/overview/pruning_methods_comparison.svg)
 
-ZOO-Prune Post와 Ours Post를 비교하면 **같은 특징 공간에서 Diversity와 Coverage의 차이**를 확인할 수 있고, Ours Pre와 Ours Post를 비교하면 **Coverage 계산 위치의 차이**를 확인할 수 있다. 세 방법 모두 같은 토큰 후보와 예산을 사용하고, 선택한 ID에 해당하는 Projector 출력 Y를 언어모델에 전달한다. Pre에서도 전체 후보에 대해 Projector 연산을 수행한다. 이미지 줄바꿈과 텍스트 토큰은 보존하므로 11.1%, 22.2%는 전체 언어모델 입력 길이가 아닌 내용 시각 토큰 기준이다.
+- **ZOO-Prune Post vs. Ours Post:** 같은 특징 공간에서 Diversity와 Coverage 비교
+- **Ours Pre vs. Ours Post:** Coverage를 계산하는 특징 공간 비교
+
+Coverage-only와 Diversity-only는 각 선택 기준을 Sensitivity 없이 적용한 조건이다. 모든 방법은 동일한 후보와 유지율을 사용하며, 선택된 토큰의 Projector 출력 Y를 LLM에 전달한다. Pre에서도 전체 후보에 대해 Projector 연산을 수행한다.
+
+11.1%, 22.2%는 내용 시각 토큰 기준 유지율이며, 텍스트와 구조적 이미지 줄바꿈 토큰은 유지한다.
 
 [자세한 방법론 및 수식](docs/METHODOLOGY.md)
 
