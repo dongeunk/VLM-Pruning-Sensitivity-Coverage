@@ -145,22 +145,6 @@ Sensitivity만 사용하면 이미지 전체를 담은 토큰에 선택이 집�
 
 [전체 Base/Tile 분포 그림](figures/additional/base_tile_share.png) · [벤치마크별 점수와 추가 비교](docs/EXPERIMENT_RESULTS.md)
 
-### 대표 사례: Sensitivity 추가 효과
-
-전체 성능표만으로는 어떤 사례에서 Sensitivity가 도움이 되는지 알기 어렵다. 같은 Coverage에 Sensitivity를 추가한 두 사례를 비교했다. 파란색은 남긴 토큰, 연한 회색은 제거된 후보, 진한 회색은 후보가 아닌 영역이다.
-
-**TextVQA · 11.1% 유지 (C14)** — 가게에서 어떤 음악을 연주하는지 묻는 질문에 Coverage-only Post는 `gins`(0점), Ours Post는 `live music`(0.9점)이라고 답했다. Sensitivity를 함께 사용했을 때 점수가 향상된 사례다.
-
-![TextVQA C14: Coverage-only Post와 Ours Post의 선택 토큰 및 응답 비교](figures/case_analysis/C14_comparison.svg)
-
-**POPE 방식 · 22.2% 유지 (C12)** — 휴대전화가 있는지 묻는 질문에는 Coverage-only Post가 `yes`(1점), Ours Post가 `no`(0점)라고 답했다. Sensitivity를 함께 사용했을 때 오히려 점수가 낮아진 사례다.
-
-![POPE C12: Coverage-only Post와 Ours Post의 선택 토큰 및 응답 비교](figures/case_analysis/C12_comparison.svg)
-
-두 사례는 Sensitivity의 효과가 입력마다 다를 수 있음을 보여준다. 다만 토큰 선택 격자만으로 어떤 객체나 글자가 보존·손실됐는지, 답변 차이의 직접적인 원인이 무엇인지 확정할 수는 없다.
-
-[15개 사례 전체 시각화 및 분석](docs/CASE_ANALYSIS.md) — 성공·실패 및 답변 형식에 따른 채점 차이 포함. 원본 사진은 개별 재배포 권리를 확인하지 못해 공개하지 않았다.
-
 ## 6. 토큰을 줄이면 실제로 얼마나 빨라지는가?
 
 GTX 1660 SUPER에서 TextVQA의 토큰 수 90분위 대표 문항에 대한 22.2% 유지율 조건을 독립 측정했다. 아래는 각각 세 번 실측한 전체 추론 시간의 중앙값이다.
@@ -203,7 +187,6 @@ Coverage를 Projector 이후 특징으로 계산했을 때 평균 상대 성능�
 | [방법론](docs/METHODOLOGY.md) · [실험 결과](docs/EXPERIMENT_RESULTS.md) | 수식, 전체 성능표, 신뢰구간, 효율성 |
 | [Sensitivity](src/pruning/sensitivity.py) · [Coverage](src/pruning/coverage.py) | 공개 핵심 연산 코드 |
 | [results/](results/) · [figures/](figures/) | 집계 CSV 및 연구 그림 |
-| [사례 분석](docs/CASE_ANALYSIS.md) | 15개 사례의 선택 토큰, 응답과 해석 |
 | [집계 검산](scripts/verify_results.py) · [tests/](tests/) | 집계 일관성 확인 및 CPU 단위 테스트 |
 | [재현 절차](docs/REPRODUCIBILITY.md) · [실행 안내](LOCAL_CONFIGURATION.md) | 환경, 사용법과 공개 범위 |
 
