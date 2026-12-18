@@ -1,6 +1,6 @@
 # VLM 시각 토큰 가지치기 — Sensitivity & Coverage
 
-**시각 토큰을 줄일 때, 중요한 토큰을 우선 남기는 것보다 전체 정보를 잘 대표하는 토큰을 남기는 것이 더 효과적일까?**
+**제한된 시각 토큰 예산에서 민감도(Sensitivity)와 커버리지(Coverage)는 정보 보존과 질문 응답 성능에 어떤 영향을 미치는가?**
 
 시각언어모델(VLM)의 추론 효율화를 위해 [ZOO-Prune](https://arxiv.org/abs/2509.24837)의 **Sensitivity(민감도)**와 [MMTok](https://arxiv.org/abs/2508.18264)의 **Coverage(커버리지)**를 결합하고, 각 요소가 실제로 성능 향상에 기여하는지 검증한 개인 연구 프로젝트다.
 
