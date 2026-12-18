@@ -1,4 +1,4 @@
-# VLM 시각 토큰 가지치기 — Sensitivity & Coverage
+# VLM Visual Token Pruning — Sensitivity & Coverage
 
 **제한된 시각 토큰 예산에서 민감도(Sensitivity)와 커버리지(Coverage)는 정보 보존과 질문 응답 성능에 어떤 영향을 미치는가?**
 
