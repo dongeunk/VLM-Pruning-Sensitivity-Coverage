@@ -8,12 +8,14 @@
 
 ## 1. 핵심 결과
 
+**Pre / Post의 의미:** Coverage를 계산할 때 Projector 이전(Pre) 또는 이후(Post)의 시각 토큰 특징을 사용한다는 뜻이다. Sensitivity의 계산 방식은 두 조건에서 동일하다. 이름에 Post가 붙은 Diversity 비교군은 Projector 이후 특징으로 Diversity를 계산한다.
+
 | 연구 질문 | 실험에서 확인한 결과 |
 |---|---|
 | Coverage가 Diversity보다 효과적인가? | Coverage 단독이 평균 상대 성능에서 **+11.26%p / +9.68%p** 높았다. |
 | Sensitivity와 결합할 때 Coverage가 Diversity보다 효과적인가? | Ours Post(Sensitivity + Coverage)가 ZOO-Prune 기반 비교군(Sensitivity + Diversity)보다 평균 상대 성능에서 **+7.39%p / +7.56%p** 높았다. |
 | Sensitivity를 추가하면 어떤 효과가 있는가? | Coverage 단독 대비 평균 상대 성능의 유의한 개선은 확인되지 않았으나(−0.20%p / +1.38%p), TextVQA에서는 **+3.20%p / +2.57%p**의 향상이 관찰됐다(두 유지율 모두 통계적으로 유의하지 않음). |
-| Projector 전후 중 어느 공간에서 선택하는 것이 좋은가? | 결합 방법의 Post가 Pre보다 **+4.75%p / +4.86%p** 높았다. |
+| Coverage를 Projector 전후 중 어디에서 계산하는 것이 좋은가? | 결합 방법의 Post가 Pre보다 **+4.75%p / +4.86%p** 높았다. |
 
 수치는 내용 시각 토큰을 각각 **11.1% / 22.2%** 남긴 조건의 차이다. 이 실험에서는 Coverage의 기여가 비교적 명확했으며, Sensitivity의 추가 효과는 벤치마크에 따라 다른 양상을 보였다.
 
@@ -53,9 +55,18 @@ VLM은 이미지를 여러 시각 토큰으로 변환해 언어모델에 전달�
 
 무작위 선택(Random), 민감도 단독, 다양성 단독, ZOO-Prune 기반 결합, 커버리지 단독과 Ours를 비교한다.
 
-### Projector 전후 특징 공간 비교
+### Pre / Post: Coverage를 계산하는 위치
 
-Projector는 비전 인코더의 특징을 언어모델이 처리할 수 있는 형태로 변환한다. Pre와 Post는 **어느 특징 공간에서 토큰을 선택하는지**의 차이다.
+Projector는 비전 인코더에서 나온 시각 토큰의 특징(X)을 언어모델이 사용할 특징(Y)으로 변환한다. 본 연구의 Coverage Pre/Post 비교에서는 **Sensitivity가 아니라 Coverage 계산에 사용하는 특징만 바꾼다.**
+
+| 방법 | Coverage 계산에 사용하는 특징 | Sensitivity |
+|---|---|---|
+| Coverage-only Pre | Projector 입력 X | 사용하지 않음 |
+| Coverage-only Post | Projector 출력 Y | 사용하지 않음 |
+| Ours Pre | Projector 입력 X | 사용함 |
+| Ours Post | Projector 출력 Y | 사용함 |
+
+Ours Pre와 Ours Post는 모두 Projector 입력에 작은 변화를 주고 출력 변화량을 측정하는 동일한 Sensitivity를 사용한다. 두 방법의 차이는 Coverage를 계산할 때 X와 Y 중 어느 쪽을 사용하는지뿐이다. 참고로 Diversity-only Post와 ZOO-Prune Post는 Projector 출력 Y에서 Diversity를 계산한다.
 
 ```mermaid
 flowchart TD
@@ -63,8 +74,8 @@ flowchart TD
     V --> X["Pre 특징 X"]
     X --> P["Projector"]
     P --> Y["Post 특징 Y"]
-    X -. "Pre 선택 기준" .-> S["토큰 선택 (동일 후보·예산)"]
-    Y -. "Post 선택 기준" .-> S
+    X -. "Coverage 계산 (Pre)" .-> S["토큰 선택 (동일 후보·예산)"]
+    Y -. "Coverage 계산 (Post)" .-> S
     S --> ID["유지할 토큰 ID"]
     Y --> T["선택된 Post 특징"]
     ID --> T
@@ -155,7 +166,7 @@ Ours Post는 Full보다 빨랐지만 ZOO-Prune 기반 비교군보다는 느렸�
 
 ## 6. 결론과 후속 연구
 
-Sensitivity와 Coverage를 결합하는 것이 항상 유리할 것으로 예상했지만, 구성 요소를 분리해 보니 **Coverage 자체가 큰 역할을 했고 Sensitivity의 추가 효과는 불확실했다.** Projector 이후의 특징 공간에서 선택했을 때 평균 상대 성능이 높았지만 그 원인은 아직 검증하지 못했다.
+Sensitivity와 Coverage를 결합하는 것이 항상 유리할 것으로 예상했지만, 구성 요소를 분리해 보니 **Coverage 자체가 큰 역할을 했고 Sensitivity의 추가 효과는 불확실했다.** Coverage를 Projector 이후 특징으로 계산했을 때 평균 상대 성능이 높았지만 그 원인은 아직 검증하지 못했다.
 
 이를 바탕으로 다음 연구에서 검증하고 싶은 질문은 다음과 같다.
 
