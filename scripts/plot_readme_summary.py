@@ -13,6 +13,7 @@ METHODS = [
     "Coverage-only Pre", "Ours Pre", "Coverage-only Post", "Ours Post",
 ]
 BUDGETS = ("11.1", "22.2")
+HIGHLIGHTED = {"ZOO-Prune Post", "Ours Post"}
 
 with (ROOT / "results/FINAL_PERFORMANCE.csv").open(encoding="utf-8", newline="") as f:
     data = {(r["budget"], r["method"]): 100 * float(r["avg_rel"])
@@ -34,22 +35,22 @@ fig.text(0.055, 0.895, "Mean relative performance across POPE-style, GQA and Tex
          fontsize=10.8, color="#526475", va="center")
 positions = list(range(len(METHODS)))
 for i, y in enumerate(positions):
-    if METHODS[i] in ("Coverage-only Post", "Ours Post"):
+    if METHODS[i] in HIGHLIGHTED:
         ax.axhspan(y - 0.49, y + 0.49, color="#eef7f5", zorder=0)
 for b, color, offset in zip(BUDGETS, ("#8da8c4", "#007f79"), (-0.19, 0.19)):
     values = [data[(b, m)] for m in METHODS]
     bars = ax.barh([y + offset for y in positions], values, height=0.32,
                    color=color, label=f"{b}% tokens retained", zorder=3)
-    for bar, v in zip(bars, values):
+    for method, bar, v in zip(METHODS, bars, values):
         inside = v >= 93
         ax.text(v - 1 if inside else v + 0.8,
                 bar.get_y() + bar.get_height() / 2, f"{v:.2f}",
                 va="center", ha="right" if inside else "left", fontsize=10,
                 color="white" if inside else "#172b3a",
-                weight="bold" if inside else "normal", zorder=4)
+                weight="bold" if method in HIGHLIGHTED else "normal", zorder=4)
 ax.set_yticks(positions, METHODS)
 for label in ax.get_yticklabels():
-    if label.get_text() in ("Coverage-only Post", "Ours Post"):
+    if label.get_text() in HIGHLIGHTED:
         label.set_weight("bold")
 ax.set_ylim(len(METHODS) - 0.5, -0.5)
 ax.set_xlim(0, 107)
