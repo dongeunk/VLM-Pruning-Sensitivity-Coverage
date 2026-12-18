@@ -11,7 +11,7 @@
 | 연구 질문 | 실험에서 확인한 결과 |
 |---|---|
 | Coverage가 Diversity보다 효과적인가? | Coverage 단독이 평균 상대 성능에서 **+11.26%p / +9.68%p** 높았다. |
-| 두 기준을 결합하면 ZOO-Prune 기반 비교군보다 좋은가? | Ours Post가 ZOO-Prune 기반 비교군보다 **+7.39%p / +7.56%p** 높았다. |
+| Sensitivity와 결합할 때 Coverage가 Diversity보다 효과적인가? | Ours Post(Sensitivity + Coverage)가 ZOO-Prune 기반 비교군(Sensitivity + Diversity)보다 평균 상대 성능에서 **+7.39%p / +7.56%p** 높았다. |
 | Sensitivity를 추가하면 어떤 효과가 있는가? | Coverage 단독 대비 평균 상대 성능의 유의한 개선은 확인되지 않았으나(−0.20%p / +1.38%p), TextVQA에서는 **+3.20%p / +2.57%p**의 향상이 관찰됐다(두 유지율 모두 통계적으로 유의하지 않음). |
 | Projector 전후 중 어느 공간에서 선택하는 것이 좋은가? | 결합 방법의 Post가 Pre보다 **+4.75%p / +4.86%p** 높았다. |
 
