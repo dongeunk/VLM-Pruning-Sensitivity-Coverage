@@ -2,6 +2,8 @@
 
 Phase 8 본실험은 1,074문항·18,258개 생성 조건을 완료했다. GQA는 실험 이후 고정된 ZOO-Prune 정규화 규칙으로 재채점했다. 두 채점 규칙의 성능표와 별도로 측정한 독립 효율성 결과를 모두 보존한다.
 
+**방법 이름의 Pre/Post:** Coverage-only와 Ours에서 Pre는 Projector 입력 특징으로, Post는 Projector 출력 특징으로 Coverage를 계산한 조건이다. Ours의 Sensitivity는 두 조건에서 동일하며, Coverage-only는 Sensitivity를 사용하지 않는다. Diversity-only Post와 ZOO-Prune Post는 Projector 출력 특징으로 Diversity를 계산한다.
+
 ## 1. 최종 성능 (GQA 사후 보정)
 
 | 토큰 유지율 | 방법 | POPE F1 | GQA 정확도 | TextVQA 정확도 | 평균 상대 성능 (Avg. Rel.) |
