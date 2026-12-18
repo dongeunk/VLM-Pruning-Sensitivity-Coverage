@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="930" height="468" viewBox="0 0 930 468" role="img" aria-labelledby="title desc">
+<title id="title">ZOO-Prune Post, Ours Pre, Ours Post comparison</title><desc id="desc">Three parallel columns. ZOO-Prune uses Diversity on Projector output; Ours Pre uses Coverage on Projector input; Ours Post uses Coverage on output. All use identical Sensitivity and deliver selected output to LLM.</desc>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#64748b"/></marker></defs>
+<rect width="930" height="468" rx="14" fill="#ffffff"/>
+<g font-family="Arial, 'Malgun Gothic', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif">
+<rect x="12" y="12" width="286" height="444" rx="12" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="155" y="42" text-anchor="middle" font-size="21" font-weight="700" fill="#172633">ZOO-Prune Post</text>
+<rect x="26" y="63" width="258" height="58" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="155" y="98" text-anchor="middle" font-size="17" font-weight="500" fill="#172633">Vision Encoder Output X</text>
+<path d="M155 125 V141" stroke="#64748b" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/>
+<rect x="26" y="147" width="258" height="44" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="155" y="175" text-anchor="middle" font-size="17" font-weight="500" fill="#172633">Projector</text>
+<path d="M155 195 V211" stroke="#64748b" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/>
+<rect x="26" y="217" width="258" height="58" rx="8" fill="#fff1d9" stroke="#b45309" stroke-width="2"/>
+<text x="155" y="242" text-anchor="middle" font-size="17" font-weight="500" fill="#78350f">Projector 출력 Y</text>
+<text x="155" y="263" text-anchor="middle" font-size="16" font-weight="700" fill="#78350f">Diversity 계산</text>
+<path d="M155 279 V295" stroke="#64748b" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/>
+<rect x="26" y="301" width="258" height="62" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="155" y="328" text-anchor="middle" font-size="17" font-weight="600" fill="#172633">Sensitivity + Diversity</text>
+<text x="155" y="349" text-anchor="middle" font-size="16" font-weight="500" fill="#172633">토큰 선택</text>
+<path d="M155 367 V383" stroke="#64748b" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/>
+<rect x="26" y="389" width="258" height="48" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="155" y="419" text-anchor="middle" font-size="17" font-weight="500" fill="#172633">선택된 Y를 LLM에 전달</text>
+<rect x="322" y="12" width="286" height="444" rx="12" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="465" y="42" text-anchor="middle" font-size="21" font-weight="700" fill="#172633">Ours Pre</text>
+<rect x="336" y="63" width="258" height="58" rx="8" fill="#e6f0ff" stroke="#2563eb" stroke-width="2"/>
+<text x="465" y="88" text-anchor="middle" font-size="17" font-weight="500" fill="#1e40af">Vision Encoder Output X</text>
+<text x="465" y="109" text-anchor="middle" font-size="16" font-weight="700" fill="#1e40af">Coverage 계산</text>
+<path d="M465 125 V141" stroke="#64748b" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/>
+<rect x="336" y="147" width="258" height="44" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="465" y="175" text-anchor="middle" font-size="17" font-weight="500" fill="#172633">Projector</text>
+<path d="M465 195 V211" stroke="#64748b" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/>
+<rect x="336" y="217" width="258" height="58" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="465" y="252" text-anchor="middle" font-size="17" font-weight="500" fill="#172633">Projector 출력 Y</text>
+<path d="M465 279 V295" stroke="#64748b" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/>
+<rect x="336" y="301" width="258" height="62" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="465" y="328" text-anchor="middle" font-size="17" font-weight="600" fill="#172633">Sensitivity + Coverage</text>
+<text x="465" y="349" text-anchor="middle" font-size="16" font-weight="500" fill="#172633">토큰 선택</text>
+<path d="M465 367 V383" stroke="#64748b" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/>
+<rect x="336" y="389" width="258" height="48" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="465" y="419" text-anchor="middle" font-size="17" font-weight="500" fill="#172633">선택된 Y를 LLM에 전달</text>
+<rect x="632" y="12" width="286" height="444" rx="12" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="775" y="42" text-anchor="middle" font-size="21" font-weight="700" fill="#172633">Ours Post</text>
+<rect x="646" y="63" width="258" height="58" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="775" y="98" text-anchor="middle" font-size="17" font-weight="500" fill="#172633">Vision Encoder Output X</text>
+<path d="M775 125 V141" stroke="#64748b" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/>
+<rect x="646" y="147" width="258" height="44" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="775" y="175" text-anchor="middle" font-size="17" font-weight="500" fill="#172633">Projector</text>
+<path d="M775 195 V211" stroke="#64748b" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/>
+<rect x="646" y="217" width="258" height="58" rx="8" fill="#e6f0ff" stroke="#2563eb" stroke-width="2"/>
+<text x="775" y="242" text-anchor="middle" font-size="17" font-weight="500" fill="#1e40af">Projector 출력 Y</text>
+<text x="775" y="263" text-anchor="middle" font-size="16" font-weight="700" fill="#1e40af">Coverage 계산</text>
+<path d="M775 279 V295" stroke="#64748b" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/>
+<rect x="646" y="301" width="258" height="62" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="775" y="328" text-anchor="middle" font-size="17" font-weight="600" fill="#172633">Sensitivity + Coverage</text>
+<text x="775" y="349" text-anchor="middle" font-size="16" font-weight="500" fill="#172633">토큰 선택</text>
+<path d="M775 367 V383" stroke="#64748b" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/>
+<rect x="646" y="389" width="258" height="48" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="775" y="419" text-anchor="middle" font-size="17" font-weight="500" fill="#172633">선택된 Y를 LLM에 전달</text>
+</g></svg>
