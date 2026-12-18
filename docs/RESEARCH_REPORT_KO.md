@@ -16,12 +16,14 @@ ZOO-Prune은 Projector 입력을 조금씩 교란해 출력 변화량을 측정�
 
 1. Sensitivity를 같은 공간의 Coverage에 더하면 성능이 개선되는가?
 2. Post 공간에서 Coverage가 Diversity보다 좋은 선택 기준인가?
-3. 같은 후보와 목적함수에서 Projector 전후 차이는 유지율과 벤치마크에 따라 어떻게 달라지는가?
+3. Coverage 계산에 사용하는 Projector 전후 특징의 차이는 유지율과 벤치마크에 따라 어떻게 나타나는가?
 4. 대표 입력에서 독립 E2E와 계산·메모리 비용이 어떻게 바뀌는가?
 
 ## 5. 실험 방법
 
 FP16 Vision/LLM과 Linear–GELU–Linear Projector를 고정하고, 별도 FP32 Projector 복사본에서 정규화 Gaussian 방향 64개와 h=0.01을 사용해 central difference의 L2 norm을 평균했다. FP16 비교에서는 perturbation이 자주 반올림돼 입력과 같아졌다. 직접 매핑된 X와 Y에서 동일한 내용 후보를 사용했고, 두 유지율의 K는 각각 max(1, floor(N/9)) 및 max(1, floor(2N/9))로 계산했다. 구조적 newline과 텍스트는 보존했다. Coverage는 행별 Softmax cosine에 대한 평균 최대 Coverage를 사용하고, Ours는 초기 최대 Sensitivity와 이후 Sensitivity 가중 marginal gain을 사용한다. 작은 공통 입력의 수치 대조를 통과했으며 원본 논문의 전체 실행 경로 및 혼합 토큰으로의 일반화는 일부만 검증되었다. [수식과 구현](METHODOLOGY.md)
+
+**Pre/Post의 정의:** Coverage-only Pre와 Ours Pre는 Projector 입력 X에서, Coverage-only Post와 Ours Post는 Projector 출력 Y에서 시각 토큰 간 Coverage를 계산한다. Coverage-only에서는 Sensitivity를 사용하지 않으며 Ours의 두 조건은 같은 Sensitivity 점수를 사용한다. 선택한 토큰 ID에 대응하는 Y를 LLM에 전달하는 절차는 동일하다. Diversity-only Post와 ZOO-Prune Post는 Y에서 Diversity를 계산한다.
 
 ## 6. 실험 환경 및 평가 조건
 
