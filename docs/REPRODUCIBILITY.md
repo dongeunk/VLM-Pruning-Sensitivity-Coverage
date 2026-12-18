@@ -10,6 +10,14 @@ python scripts\verify_results.py --results results
 
 검산 코드는 Full 대비 평균 상대 성능을 다시 계산하고, 저장된 비교 차이, 공간별 토큰 분모, 독립 측정 표본의 완료 범위를 확인한다. 이미지 단위 Bootstrap 신뢰구간을 다시 구하려면 로컬에 보존한 문항별 원시 기록이 필요하다. 원본 이미지가 포함된 대표 사례 그림 역시 원본 이미지가 필요하며 공개 패키지에서 제외했다.
 
+### README 요약 그래프 다시 그리기 (선택 사항)
+
+Matplotlib이 설치된 환경에서 아래 명령을 실행하면 공개 집계 CSV로부터 [README 요약 그래프](../figures/overview/average_relative.png)를 다시 생성할 수 있다. 모델 실행이나 원시 데이터는 필요하지 않다.
+
+```cmd
+python scripts/plot_readme_summary.py
+```
+
 ## 2. 기록된 실험 환경
 
 | 항목 | 버전 및 환경 |

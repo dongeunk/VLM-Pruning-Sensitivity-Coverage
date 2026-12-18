@@ -1,150 +1,127 @@
-# VLM Token Pruning — 민감도(Sensitivity)와 커버리지(Coverage)
+# VLM 시각 토큰 가지치기 — Sensitivity & Coverage
 
-**시각 토큰을 줄일 때, 중요한 토큰을 남기는 것과 이미지 전체를 잘 대표하는 것 중 무엇이 더 효과적일까?**
+**시각 토큰을 줄일 때, 중요한 토큰을 우선 남기는 것보다 전체 정보를 잘 대표하는 토큰을 남기는 것이 더 효과적일까?**
 
-시각언어모델(VLM)의 추론 효율을 높이기 위해 ZOO-Prune과 MMTok의 아이디어를 결합하고, **토큰 선택 기준과 Projector 전후 특징 공간**이 질문 응답 성능에 어떤 영향을 미치는지 비교한 개인 연구 프로젝트다.
+시각언어모델(VLM)의 추론 효율화를 위해 [ZOO-Prune](https://arxiv.org/abs/2509.24837)의 **Sensitivity(민감도)**와 [MMTok](https://arxiv.org/abs/2508.18264)의 **Coverage(커버리지)**를 결합하고, 각 요소가 실제로 성능 향상에 기여하는지 검증한 개인 연구 프로젝트다.
 
-- **Coverage와 Diversity 비교** — 다른 토큰과 얼마나 다른지를 보는 Diversity보다, 원래 토큰 전체를 얼마나 잘 대표하는지를 보는 Coverage가 두 유지율에서 높은 평균 상대 성능을 기록했다.
-- **Sensitivity의 역할 분석** — Projector 입력에 작은 변화를 주었을 때 출력이 크게 변하는 토큰을 우선 선택하는 방식의 효과를 조사했다. Coverage에 Sensitivity를 추가한 효과는 두 유지율 모두에서 통계적으로 명확하지 않았다.
-- **Projector 전후 비교** — 같은 토큰 후보와 선택 기준을 사용했을 때, Projector 이후(Post) 공간에서 선택한 방법이 이전(Pre) 공간보다 평균적으로 좋은 결과를 보였다.
+**LLaVA-OneVision Qwen2-0.5B · 3개 평가 데이터 · 1,074문항 · 18,258개 추론 조건**
 
-LLaVA-OneVision Qwen2-0.5B의 고정 부분집합 1,074문항, 총 18,258개 추론 조건에 한정된 연구 결과다. 이전 연구 [VLM-Pruning-Spatial-Coverage](https://github.com/dongeunk/VLM-Pruning-Spatial-Coverage)와는 모델과 실험 조건이 다르다.
+## 1. 핵심 결과
 
-## 1. 연구 배경
-
-VLM은 이미지를 작은 패치 단위로 나누고, 각 패치의 특징을 시각 토큰으로 만들어 언어모델에 전달한다. 이미지가 복잡하거나 고해상도일수록 시각 토큰 수가 늘어나 추론 시간과 메모리 사용량이 증가할 수 있다.
-
-시각 토큰 가지치기(Visual Token Pruning)는 일부 토큰만 남겨서 이 부담을 줄이는 방법이다. 그러나 토큰을 줄이는 것만큼 **어떤 토큰을 남길 것인지**가 중요하다.
-
-관련 논문에서 다음 두 접근에 주목했다.
-
-- **ZOO-Prune:** Projector의 민감도(Sensitivity)와 토큰 간 다양성(Diversity)을 이용해 토큰을 선택한다.
-- **MMTok:** 남겨진 토큰이 원래 토큰들의 정보를 얼마나 잘 대표하는지 커버리지(Coverage)로 평가한다.
-
-민감도가 높다는 것이 실제 질문 응답에 중요하다는 의미인지, 또 단순히 서로 다른 토큰들을 선택하는 것보다 이미지 전체를 대표하도록 선택하는 방식이 더 효과적인지 확인하고자 했다. 두 논문의 핵심 요소를 동일한 OneVision 모델과 토큰 후보에서 비교했다. 원 논문 전체를 그대로 재현한 실험은 아니다.
-
-## 2. 연구 질문
-
-| 질문 | 실험 비교 |
+| 연구 질문 | 실험에서 확인한 결과 |
 |---|---|
-| Coverage가 Diversity보다 유리한가? | Coverage-only Post vs Diversity-only Post |
-| Sensitivity가 실제로 필요한가? | Ours Post vs Coverage-only Post |
-| Projector 이전과 이후 중 어느 공간이 유리한가? | Ours Pre vs Ours Post, Coverage-only Pre vs Post |
-| 토큰 감소가 실제 추론 시간 절감으로 이어지는가? | Full 및 가지치기 방법의 독립 추론 시간 비교 |
+| Coverage가 Diversity보다 효과적인가? | Coverage 단독이 평균 상대 성능에서 **+11.26%p / +9.68%p** 높았다. |
+| 두 기준을 결합하면 ZOO-Prune 기반 비교군보다 좋은가? | Ours Post가 ZOO-Prune 기반 비교군보다 **+7.39%p / +7.56%p** 높았다. |
+| 결합 방법에 Sensitivity가 꼭 필요한가? | Coverage 단독 대비 −0.20%p / +1.38%p. 두 95% 신뢰구간 모두 0을 포함했다. |
+| Projector 전후 중 어느 공간에서 선택하는 것이 좋은가? | 결합 방법의 Post가 Pre보다 **+4.75%p / +4.86%p** 높았다. |
+
+수치는 내용 시각 토큰을 각각 **11.1% / 22.2%** 남긴 조건의 차이다. 이 실험에서는 Coverage의 기여가 비교적 명확했으며, Sensitivity 추가 효과는 불확실했다.
+
+[연구 요약](docs/RESEARCH_SUMMARY_KO.md) · [상세 연구 보고서](docs/RESEARCH_REPORT_KO.md) · [전체 성능표 및 신뢰구간](docs/EXPERIMENT_RESULTS.md)
+
+![8가지 가지치기 방법의 토큰 유지율별 평균 상대 성능](figures/overview/average_relative.png)
+
+11.1%만 남겼을 때는 Coverage-only Post(88.80%), 22.2%를 남겼을 때는 Ours Post(94.45%)가 가지치기 방법 중 가장 높은 평균 상대 성능을 기록했다. 특히 TextVQA에서 개선이 컸다. 단, Ours Post의 POPE F1은 두 유지율에서 ZOO-Prune 기반 비교군보다 낮았다.
+
+평균 상대 성능(Avg. Rel.)은 각 벤치마크의 점수를 가지치기하지 않은 Full의 점수로 나눈 뒤 평균한 값이다. **94.45%는 세 평가의 Full 대비 상대 성능이지, 정답률 94.45%가 아니다.** 결과는 아래에 명시한 단일 모델과 고정 평가 부분집합에 한정된다.
+
+## 2. 연구 배경과 가설
+
+VLM은 이미지를 여러 시각 토큰으로 변환해 언어모델에 전달한다. 고해상도 이미지일수록 토큰 수가 늘어나 입력 처리 시간과 메모리 부담이 증가한다. 시각 토큰 가지치기(Visual Token Pruning)는 일부 토큰을 제거하면서 질문에 필요한 정보를 최대한 보존하는 방법이다.
+
+두 논문의 선택 기준에 주목했다.
+
+| 접근 | 어떤 토큰을 남기는가? |
+|---|---|
+| ZOO-Prune | Projector가 입력 변화에 민감하게 반응하는 토큰과, 이미 선택한 토큰에 비해 다른 특징을 가진 토큰을 우선 선택한다. |
+| MMTok | 선택한 토큰들로 원래 토큰들의 특징을 얼마나 잘 대표할 수 있는지 평가한다. |
+
+**초기 가설:** 서로 다른 토큰을 모으는 Diversity 대신 전체를 대표하는 Coverage를 사용하고, 여기에 Sensitivity를 결합하면 더 효과적으로 정보를 보존할 수 있을 것으로 생각했다.
+
+이에 따라 ZOO-Prune의 Diversity를 MMTok에서 착안한 시각 토큰 간 Coverage로 대체한 결합 방법(Ours)을 구성했다. 이후 구성 요소를 하나씩 분리해 비교했다. 두 논문의 핵심 연산을 공통 모델에 이식한 것으로, 원 논문 전체의 재현이나 논문 간 직접적인 성능 순위 비교는 아니다.
 
 ## 3. 실험 방법
 
-### 3.1 토큰 선택 기준
+### 토큰 선택 기준
 
-- **Random(무작위):** 토큰을 무작위로 선택한다.
-- **Sensitivity(민감도):** Projector에 입력되는 토큰을 조금씩 변화시킨 뒤 출력이 얼마나 달라지는지 측정한다. 이는 Projector 출력의 변화량이지, 질문에 대한 직접적인 중요도는 아니다.
-- **Diversity(다양성):** 이미 선택한 토큰들과 최대한 다른 특징을 가진 토큰을 추가한다.
-- **Coverage(커버리지):** 선택한 토큰들이 원래 토큰 전체의 특징을 잘 대표하도록 하나씩 추가한다.
-- **Ours(결합 방법):** 먼저 민감도가 가장 높은 토큰을 선택하고, 이후에는 Coverage가 증가하는 정도와 민감도를 함께 고려한다.
+- **Sensitivity:** Projector 입력에 작은 변화를 주었을 때 출력이 얼마나 달라지는지 측정한다. 질문 관련성을 직접 측정하는 점수는 아니다.
+- **Diversity:** 이미 고른 토큰들과 가장 다른 후보를 하나씩 추가한다.
+- **Coverage:** 원래 토큰 전체를 대표하는 정도가 가장 많이 증가하는 후보를 하나씩 추가한다.
+- **Ours:** 처음에는 민감도가 가장 높은 토큰을 선택한 뒤, Coverage 증가량 × 민감도 가중치가 가장 큰 토큰을 반복해서 추가한다.
 
-### 3.2 Projector 전후 특징 공간
+무작위 선택(Random), 민감도 단독, 다양성 단독, ZOO-Prune 기반 결합, 커버리지 단독과 Ours를 비교한다.
 
-Projector는 이미지에서 추출한 특징을 언어모델이 처리할 수 있는 형태로 변환하는 모듈이다.
+### Projector 전후 특징 공간 비교
+
+Projector는 비전 인코더의 특징을 언어모델이 처리할 수 있는 형태로 변환한다. Pre와 Post는 **어느 특징 공간에서 토큰을 선택하는지**의 차이다.
 
 ```mermaid
-flowchart LR
-    I["입력 이미지"] --> V["비전 인코더"]
-    V --> X["Pre 특징"]
+flowchart TD
+    I["이미지"] --> V["비전 인코더"]
+    V --> X["Pre 특징 X"]
     X --> P["Projector"]
-    P --> Y["Post 특징"]
-    Y --> L["언어모델"]
-    X -. "Pre 선택 기준" .-> S["유지할 토큰 ID"]
+    P --> Y["Post 특징 Y"]
+    X -. "Pre 선택 기준" .-> S["토큰 선택 (동일 후보·예산)"]
     Y -. "Post 선택 기준" .-> S
-    S -. "선택한 ID만 전달" .-> L
+    S --> ID["유지할 토큰 ID"]
+    Y --> T["선택된 Post 특징"]
+    ID --> T
+    T --> L["언어모델"]
 ```
 
-Pre는 변환 이전의 특징으로, Post는 변환 이후의 특징으로 어떤 토큰을 남길지 판단한다. 비교할 때 동일한 토큰 후보와 예산을 사용하며, 구조를 나타내는 줄바꿈 토큰과 텍스트는 유지한다. 여기서 Pre/Post는 선택 기준을 계산하는 특징 공간의 차이이지, Vision 또는 Projector 계산 전체를 생략했다는 뜻은 아니다.
+두 조건 모두 같은 토큰 후보와 예산을 사용하고, 선택한 ID에 해당하는 Post 특징을 언어모델에 전달한다. Pre가 Projector 연산을 생략한다는 의미는 아니다. 이미지 줄바꿈과 텍스트 토큰은 보존하므로 11.1%, 22.2%는 전체 언어모델 입력 길이가 아닌 내용 시각 토큰 기준이다.
 
-[자세한 방법론과 수식](docs/METHODOLOGY.md)
+[자세한 방법론 및 수식](docs/METHODOLOGY.md)
 
-### 3.3 평가 조건
+### 평가 설계
 
 | 항목 | 설정 |
 |---|---|
 | 모델 | LLaVA-OneVision Qwen2-0.5B |
-| 유지율 | 11.1%, 22.2% (내용 시각 토큰 기준) |
-| COCO 기반 POPE 방식 | 이미지 79장, 474문항, 객체 존재 여부 |
-| GQA | Balanced validation 300문항, 이미지 내용 이해 |
-| TextVQA | Validation 300문항, 이미지 속 문자 이해 |
+| COCO 기반 POPE 방식 | 이미지 79장, 474문항 · 객체 존재 여부(F1) |
+| GQA | Balanced validation 300문항 · 이미지 내용 이해(정확도) |
+| TextVQA | Validation 300문항 · 이미지 속 문자 이해(VQA 정확도) |
 | 본실험 | 1,074문항 × (Full 1회 + 8가지 방법 × 2가지 유지율) = 18,258조건 |
-| 통계 분석 | 동일 이미지를 함께 재추출하는 Bootstrap 10,000회(Seed 42), 95% 신뢰구간 |
+| 통계 분석 | 이미지 단위 paired cluster bootstrap 10,000회, 95% 신뢰구간 |
 | 독립 효율성 평가 | 대표 6문항, 실측 306회 및 워밍업 102회 |
 
-POPE 방식 표본은 COCO 주석으로 따로 구성했으며 공식 POPE 전체 평가셋은 아니다. 사람 정답 검토는 하지 않았다. GQA는 본실험 이후 ZOO-Prune의 대소문자와 ASCII 문장부호 정규화 규칙을 모든 방법에 동일하게 적용해 재채점했으며 기존의 엄격 일치 점수도 보존했다.
+토큰 매핑 및 생성 경로를 검증하고, 토큰을 전혀 제거하지 않는 K=N 조건에서 테스트한 네 Grid 모두 Full과 첫 logits, 생성 ID 및 KV-cache 길이가 일치함을 확인했다.
 
-## 4. 연구 결과
+## 4. 구성 요소별 분석
 
-### 4.1 전체 성능 비교
+### 4.1 어떤 선택 기준이 성능 향상에 기여했는가?
 
-아래 표는 GQA 사후 보정 점수를 사용한다. Avg. Rel.(평균 상대 성능)은 세 벤치마크 각각의 점수를 같은 데이터의 Full 점수로 나눈 비율을 평균한 값이다. 따라서 Full이 100%라고 해서 모든 질문에 정답을 맞혔다는 뜻은 아니다.
+아래는 평균 상대 성능 차이(%p)와 95% 신뢰구간이다.
 
-| 토큰 유지율 | 방법 | POPE F1 | GQA 정확도 | TextVQA 정확도 | 평균 상대 성능 (Avg. Rel.) |
-|---:|---|---:|---:|---:|---:|
-| 11.1% | Full Model | 88.06% | 56.67% | 62.70% | 100.00% |
-| 11.1% | Random | 80.99% | 48.00% | 35.80% | 77.93% |
-| 11.1% | Sensitivity-only | 74.94% | 38.00% | 41.00% | 72.52% |
-| 11.1% | Diversity-only Post | 84.76% | 47.33% | 33.13% | 77.54% |
-| 11.1% | ZOO-Prune Post | 84.29% | 48.67% | 38.90% | 81.21% |
-| 11.1% | Coverage-only Pre | 86.26% | 49.67% | 43.53% | 85.01% |
-| 11.1% | Ours Pre | 84.62% | 47.67% | 44.73% | 83.85% |
-| 11.1% | Coverage-only Post | 85.85% | 52.67% | 47.63% | 88.80% |
-| 11.1% | Ours Post | 83.41% | 51.00% | 50.83% | 88.60% |
-| 22.2% | Full Model | 88.06% | 56.67% | 62.70% | 100.00% |
-| 22.2% | Random | 85.71% | 47.33% | 41.63% | 82.42% |
-| 22.2% | Sensitivity-only | 82.89% | 40.33% | 47.10% | 80.14% |
-| 22.2% | Diversity-only Post | 87.65% | 48.33% | 40.97% | 83.39% |
-| 22.2% | ZOO-Prune Post | 85.65% | 49.33% | 47.87% | 86.89% |
-| 22.2% | Coverage-only Pre | 87.32% | 50.33% | 48.27% | 88.32% |
-| 22.2% | Ours Pre | 86.32% | 51.00% | 50.63% | 89.59% |
-| 22.2% | Coverage-only Post | 86.12% | 52.33% | 55.83% | 93.07% |
-| 22.2% | Ours Post | 84.62% | 53.33% | 58.40% | 94.45% |
-
-![토큰 유지율에 따른 방법별 평균 상대 성능](figures/accuracy/01_average_relative.png)
-
-11.1% 유지율에서는 Coverage-only Post가 88.80%로 가지치기 방법 중 가장 높았고, 22.2%에서는 결합 방법인 Ours Post가 94.45%로 가장 높았다. Ours Post는 ZOO-Prune Post보다 각각 7.39%p, 7.56%p 높은 평균 상대 성능을 기록했다. 다만 POPE F1은 두 유지율에서 더 낮았다. 개선은 특히 TextVQA에서 크게 나타났다.
-
-### 4.2 구성 요소별 비교(Ablation Study)
-
-| 평균 상대 성능 차이 | 11.1% 유지율 | 22.2% 유지율 |
+| 비교 (앞 방법 − 뒤 방법) | 11.1% 유지 | 22.2% 유지 |
 |---|---:|---:|
-| Coverage-only Post − Diversity-only Post | +11.26%p | +9.68%p |
-| Ours Post − ZOO-Prune Post | +7.39%p | +7.56%p |
-| Ours Post − Ours Pre | +4.75%p | +4.86%p |
-| Ours Post − Coverage-only Post | −0.20%p | +1.38%p |
+| Coverage-only Post − Diversity-only Post | +11.26 [7.39, 15.16] | +9.68 [6.11, 13.37] |
+| Ours Post − ZOO-Prune Post | +7.39 [3.60, 11.17] | +7.56 [4.17, 10.89] |
+| Ours Post − Ours Pre | +4.75 [1.34, 8.14] | +4.86 [1.80, 7.93] |
+| Ours Post − Coverage-only Post | −0.20 [−3.03, 2.64] | +1.38 [−1.16, 3.99] |
 
-![Sensitivity 추가 효과를 비교한 95% 신뢰구간](figures/accuracy/05_sensitivity.png)
+동일한 이미지를 방법 간 함께 재추출하여 성능 차이를 계산했다. 다중 비교 보정은 적용하지 않았다. Sensitivity 추가 효과의 두 신뢰구간은 0을 포함하므로 효과가 없다고 단정할 수도, 효과가 있다고 확정할 수도 없다. Coverage와 Post에 대한 긍정적인 차이 역시 현재 평가 표본에 한정된다.
 
-Coverage-only Post에 Sensitivity를 추가한 효과의 95% 신뢰구간은 11.1%에서 [−3.03, +2.64]%p, 22.2%에서 [−1.16, +3.99]%p였다. 두 구간이 모두 0을 포함하므로 현재 표본에서는 Sensitivity가 평균 상대 성능을 일관되게 개선한다고 결론 내리기 어렵다. 효과가 전혀 없음을 증명한 것은 아니다.
+### 4.2 Sensitivity는 어떤 토큰에 집중하는가?
 
-Projector 이후에 선택 기준을 계산한 Ours Post는 Ours Pre보다 높은 평균 상대 성능을 기록했다. Coverage-only에서도 같은 방향의 차이가 나타났다. Projector의 비선형 변환이 개선의 원인인지는 아직 검증하지 못했다.
+OneVision의 AnyRes 구조는 이미지 전체를 축소한 Base view와 세부 영역을 담은 고해상도 Tile을 함께 사용한다. Sensitivity-only는 세 데이터 모두에서 Base view 토큰에 집중하는 경향을 보였다.
 
-위 신뢰구간은 같은 이미지를 함께 재추출하는 방법으로 계산했으며 다중 비교 보정은 적용하지 않았다. [전체 성능표와 신뢰구간](docs/EXPERIMENT_RESULTS.md)
+GQA에서 토큰 11.1%를 남긴 경우:
 
-### 4.3 Sensitivity는 어느 위치의 토큰을 선택하는가?
+| 방법 | 선택 토큰 중 Base view 비중 |
+|---|---:|
+| Random | 34.2% |
+| Sensitivity-only | **80.7%** |
+| Coverage-only Post | 41.1% |
+| Ours Post | 62.5% |
 
-OneVision의 AnyRes 구조는 이미지 전체를 축소한 Base view와 세부 영역을 나눈 고해상도 Tile로 구성된다. Sensitivity-only는 Base view의 토큰을 집중적으로 선택하는 경향을 보였다.
+이는 민감도가 높은 토큰만 고르면 세부 Tile 정보가 상대적으로 덜 선택될 수 있음을 보여준다. Sensitivity-only의 평균 상대 성능도 Random보다 낮았다. 다만 Base 집중이 성능 저하를 직접 일으켰다는 인과관계는 검증하지 않았다.
 
-각 칸은 선택된 전체 토큰 중 Base view 비중이며, POPE 방식 / GQA / TextVQA 순서다.
+[전체 Base/Tile 분포 그림](figures/additional/base_tile_share.png) · [벤치마크별 점수와 추가 비교](docs/EXPERIMENT_RESULTS.md)
 
-| 방법 | 유지율 11.1% | 유지율 22.2% |
-|---|---:|---:|
-| Random | 30.0% / 34.2% / 13.5% | 29.4% / 33.6% / 13.2% |
-| Sensitivity-only | 79.1% / 80.7% / 47.8% | 67.4% / 71.5% / 37.2% |
-| Coverage-only Post | 32.5% / 41.1% / 17.6% | 28.1% / 34.8% / 17.8% |
-| Ours Post | 51.9% / 62.5% / 26.9% | 43.8% / 53.0% / 25.3% |
+## 5. 토큰을 줄이면 실제로 얼마나 빨라지는가?
 
-![Base view와 AnyRes tile의 선택 토큰 비중](figures/additional/base_tile_share.png)
-
-예를 들어 GQA 11.1% 유지율에서 Sensitivity-only는 선택 토큰의 80.7%를 Base view에서 가져왔다. Random은 34.2%, Coverage-only Post는 41.1%, Ours Post는 62.5%였다. 문항별 토큰을 합산한 값으로, POPE 이미지별 여섯 질문을 모두 포함한다. Base 집중이 성능 저하를 일으켰다는 인과관계는 검증하지 않았다.
-
-## 5. 실제 추론 효율성
-
-GTX 1660 SUPER에서 대표 6문항을 대상으로 각 방법의 독립 실행 시간을 측정했다. 아래는 TextVQA의 토큰 수 90분위 대표 문항에서 22.2% 유지율을 적용한 결과(세 번 실측의 중앙값)다.
+GTX 1660 SUPER에서 TextVQA의 토큰 수 90분위 대표 문항에 대한 22.2% 유지율 조건을 독립 측정했다. 아래는 각각 세 번 실측한 전체 추론 시간의 중앙값이다.
 
 | 방법 | 전체 추론 시간 | Full 대비 속도 배율 |
 |---|---:|---:|
@@ -153,64 +130,44 @@ GTX 1660 SUPER에서 대표 6문항을 대상으로 각 방법의 독립 실행 
 | Coverage-only Post | 17.55초 | 2.79배 |
 | Ours Post | 18.89초 | 2.59배 |
 
-이 입력에서 결합 방법은 Full보다 빠르지만 ZOO-Prune보다 느렸다. ZOO-Prune의 토큰 선택 연산은 약 0.12초, Ours Post는 약 3.91초가 걸렸다. 따라서 토큰 수를 줄이는 것뿐 아니라 Coverage 자체의 선택 비용도 줄여야 한다.
+Ours Post는 Full보다 빨랐지만 ZOO-Prune 기반 비교군보다는 느렸다. 토큰 선택 연산만 보면 Ours Post 약 3.91초, ZOO-Prune Post 약 0.12초였다. Coverage의 반복 선택 비용이 추가적인 시간 부담으로 작용했다. 대표 6문항에 대한 실측이므로 전체 평가 데이터나 다른 하드웨어의 평균 속도로 일반화할 수 없다.
 
-![정확도와 독립 추론 시간 비교](figures/efficiency/accuracy_vs_latency.png)
+[효율성 세부 결과](docs/EXPERIMENT_RESULTS.md) · [정확도와 실측 시간 비교 그림](figures/efficiency/accuracy_vs_latency.png)
 
-여섯 문항의 독립 측정이므로 전체 데이터의 평균 추론 시간이나 다른 GPU의 성능으로 일반화할 수 없다. [효율성 상세 결과](docs/EXPERIMENT_RESULTS.md)
+## 6. 결론과 후속 연구
 
-## 6. 연구를 통해 확인한 점
+Sensitivity와 Coverage를 결합하는 것이 항상 유리할 것으로 예상했지만, 구성 요소를 분리해 보니 **Coverage 자체가 큰 역할을 했고 Sensitivity의 추가 효과는 불확실했다.** Projector 이후의 특징 공간에서 선택했을 때 평균 상대 성능이 높았지만 그 원인은 아직 검증하지 못했다.
 
-처음에는 민감도가 높은 토큰을 우선 선택하면서 이미지 전체를 대표하는 토큰을 추가하면 성능이 더 좋아질 것으로 생각했다. 그러나 동일한 조건에서 비교해 보니 Coverage 자체의 효과가 컸고, 민감도를 결합했을 때의 추가 효과는 표본과 유지율에 따라 달라졌다.
+이를 바탕으로 다음 연구에서 검증하고 싶은 질문은 다음과 같다.
 
-또한 민감도 기반 선택은 Base view에 집중되는 경향을 보였으며, 정확도 관점에서 유리한 방법이라도 토큰을 선택하는 데 많은 시간이 들면 추론 효율 측면에서는 불리할 수 있었다.
+- Coverage의 반복 선택 비용을 줄이면서 성능을 유지할 수 있는가?
+- Base view와 Tile 사이의 토큰 배분을 조절하면 세부 정보 보존에 도움이 되는가?
+- 입력 특성에 맞춰 Sensitivity의 가중치를 조절하면 고정 가중치보다 효과적인가?
 
-이런 관찰을 바탕으로 **어떤 선택 기준이 효과적인가뿐 아니라, 어떤 입력과 모델에서 그 기준이 효과적인가**를 후속 연구 질문으로 삼았다.
+**한계:** 단일 모델·기본 단일 Seed의 고정 부분집합을 사용했다. POPE 방식 표본은 공식 전체 POPE 평가셋이 아니라 COCO 주석을 이용해 별도 구성했으며 사람 정답 검토는 하지 않았다. GQA는 본실험 이후 모든 방법에 동일하게 대소문자와 ASCII 문장부호 정규화 규칙을 적용해 재채점했으며 기존 엄격 일치 점수도 보존했다.
 
-- Coverage 반복 선택의 계산 비용 줄이기
-- Base view와 Tile에 배분되는 토큰을 같은 예산에서 조절해 비교하기
-- 입력 특성에 따라 민감도 가중치를 조절하는 방법 검증하기
-- Projector 전후의 특징 변화와 토큰 선택 결과를 추가 비교하기
-- 다른 모델, 평가 표본, Seed로 반복 검증하기
+[한계 상세](docs/LIMITATIONS.md) · [후속 연구 계획](docs/FUTURE_WORK.md) · [이전 연구: VLM-Pruning-Spatial-Coverage](https://github.com/dongeunk/VLM-Pruning-Spatial-Coverage) (다른 모델과 평가 조건)
 
-이는 후속 연구 계획이며 완료된 실험은 아니다. [연구 한계](docs/LIMITATIONS.md) · [후속 연구](docs/FUTURE_WORK.md)
+## 7. 공개 자료와 재현 범위
 
-## 7. 연구 환경과 재현 범위
-
-| 항목 | 환경 |
+| 자료 | 내용 |
 |---|---|
-| 모델 | [LLaVA-OneVision Qwen2-0.5B](https://huggingface.co/llava-hf/llava-onevision-qwen2-0.5b-ov-hf/tree/74dd0bf867a4cda7950c17663794267c60cf4b40) |
-| GPU | NVIDIA GTX 1660 SUPER |
-| 실행 환경 | Windows 11, Python 3.11.15, PyTorch 2.13.0+cu126, Transformers 5.15.1 |
-| 수치 정밀도 | 모델 FP16, Sensitivity 계산 FP32 |
+| [연구 요약](docs/RESEARCH_SUMMARY_KO.md) · [상세 보고서](docs/RESEARCH_REPORT_KO.md) | 연구 과정과 분석 |
+| [방법론](docs/METHODOLOGY.md) · [실험 결과](docs/EXPERIMENT_RESULTS.md) | 수식, 전체 성능표, 신뢰구간, 효율성 |
+| [Sensitivity](src/pruning/sensitivity.py) · [Coverage](src/pruning/coverage.py) | 공개 핵심 연산 코드 |
+| [results/](results/) · [figures/](figures/) | 집계 CSV 및 연구 그림 |
+| [집계 검산](scripts/verify_results.py) · [tests/](tests/) | 집계 일관성 확인 및 CPU 단위 테스트 |
+| [재현 절차](docs/REPRODUCIBILITY.md) · [실행 안내](LOCAL_CONFIGURATION.md) | 환경, 사용법과 공개 범위 |
 
-이 저장소는 민감도와 커버리지 연산 코드, CPU 단위 테스트, 결과 집계, 연구 문서를 제공한다. Diversity 관련 구현과 통합 선택기는 라이선스 적용 범위가 확인될 때까지 공개하지 않는다. 전체 GPU 실험의 새로운 환경 재현은 검증되지 않았고 모델 가중치, 데이터셋 원본 이미지, 원시 추론 기록은 포함하지 않는다.
+실험 환경은 Windows 11, GTX 1660 SUPER, Python 3.11.15, PyTorch 2.13.0+cu126, Transformers 5.15.1이다. 모델 FP16, Sensitivity는 FP32로 계산했다.
 
-[재현 절차와 공개 범위](docs/REPRODUCIBILITY.md) · [로컬 실행 안내](LOCAL_CONFIGURATION.md) · [코드 출처](docs/UPSTREAM_SOURCES.md)
+이 저장소에서는 핵심 연산 및 집계 검산을 실행할 수 있다. 라이선스 검토 중인 Diversity와 통합 선택기 코드, 원시 데이터와 모델 가중치는 공개되지 않았으며 전체 GPU 추론의 새 환경 재현은 검증되지 않았다.
 
-## 8. 저장소 구조
+## 참고 논문
 
-```text
-VLM-Pruning-Sensitivity-Coverage/
-├── README.md                 # 연구 소개
-├── configs/                  # 공개 실험 설정
-├── docs/                     # 방법론, 상세 연구 보고서, 실험 결과
-├── figures/                  # 성능, 공간 분포, 독립 효율성 그래프
-├── results/                  # 공개 집계 결과와 검산 기록
-├── scripts/                  # 집계 검산 코드
-├── src/pruning/              # Sensitivity 및 Coverage 구현
-├── tests/                    # 공개 코드의 CPU 테스트
-├── LICENSE
-└── THIRD_PARTY_NOTICES.md     # 참조 코드 및 저작권 고지
-```
-
-[한국어 상세 연구 보고서](docs/RESEARCH_REPORT_KO.md) · [교수님 컨택용 연구 요약](docs/RESEARCH_SUMMARY_KO.md)
-
-## 참고 논문 및 자료
-
-- [ZOO-Prune](https://arxiv.org/abs/2509.24837) — Projector 민감도와 다양성 기반 토큰 선택
-- [MMTok](https://arxiv.org/abs/2508.18264) — 시각·텍스트 정보를 대표하는 Coverage 기반 토큰 선택
-- [LLaVA-OneVision](https://arxiv.org/abs/2408.03326) — 실험에 사용한 VLM
+- [ZOO-Prune](https://arxiv.org/abs/2509.24837) — Projector 민감도와 다양성 기반 선택
+- [MMTok](https://arxiv.org/abs/2508.18264) — 시각·텍스트 정보의 Coverage 기반 선택
+- [LLaVA-OneVision](https://arxiv.org/abs/2408.03326) — 실험에 사용한 모델
 - [POPE](https://github.com/RUCAIBox/POPE) · [COCO](https://cocodataset.org/) · [GQA](https://cs.stanford.edu/~dorarad/gqa/download.html) · [TextVQA](https://textvqa.org/dataset/)
 
-프로젝트 자체 코드는 [Apache-2.0](LICENSE)이며 참조 구현의 적용 범위와 수정 사항은 [제3자 저작권 고지](THIRD_PARTY_NOTICES.md)에 따른다.
+프로젝트 자체 코드는 [Apache-2.0](LICENSE)이다. 참조 코드의 범위와 수정 사항은 [제3자 고지](THIRD_PARTY_NOTICES.md) 및 [코드 출처](docs/UPSTREAM_SOURCES.md)에 기록했다.

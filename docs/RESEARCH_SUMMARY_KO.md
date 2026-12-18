@@ -1,31 +1,42 @@
-# 시각 토큰 가지치기에서 민감도, 커버리지 및 특징 공간의 역할 분석
+# 시각 토큰 가지치기에서 민감도와 커버리지의 역할 분석
 
-## 연구 동기와 접근
+**연구 질문:** 제한된 시각 토큰 예산에서 중요한 토큰을 우선 선택하는 것과 전체 정보를 대표하는 토큰을 선택하는 것 중 어느 방식이 더 효과적인가?
 
-VLM에서 시각 토큰을 줄이면 LLM의 prefill과 KV-cache 부담은 낮아지지만, 어떤 토큰을 남기는지와 선택 연산의 비용이 성능을 좌우합니다. ZOO-Prune은 Projector 입력을 조금 바꾸었을 때 출력이 얼마나 변하는지 측정한 민감도(Sensitivity)를 다양성(Diversity)에 결합합니다. MMTok은 남겨진 토큰이 원본 토큰들을 얼마나 잘 대표하는지 커버리지(Coverage)로 평가합니다. 두 접근을 LLaVA-OneVision Qwen2-0.5B의 공통 토큰 집합에 적용해 **Coverage와 Diversity, Sensitivity 가중치, Projector 전후 표현 공간**의 역할을 비교했습니다. [ZOO-Prune](https://arxiv.org/abs/2509.24837) · [MMTok](https://arxiv.org/abs/2508.18264)
+## 연구 동기와 방법
 
-고정 부분집합 1,074문항에서 Full과 8개 Pruning 방법을 비교해 18,258개 조건을 완료했습니다. 유지율은 11.1%와 22.2%입니다. POPE 방식 문항 474개, GQA 300개, TextVQA 300개를 사용했습니다. GQA 채점은 실험 이후 원본 ZOO-Prune 정규화 규칙에 맞게 보정하고 엄격 문자열 일치 결과도 보존했습니다.
+VLM의 시각 토큰을 줄이면 언어모델이 처리하는 입력이 짧아지지만, 선택 기준에 따라 필요한 정보가 손실될 수 있습니다. [ZOO-Prune](https://arxiv.org/abs/2509.24837)은 Projector 민감도(Sensitivity)와 다양성(Diversity)을 사용하고, [MMTok](https://arxiv.org/abs/2508.18264)은 선택 토큰이 원본 전체의 특징을 얼마나 잘 대표하는지 커버리지(Coverage)로 평가합니다.
 
-## 주요 발견
+ZOO-Prune의 Diversity를 MMTok에서 착안한 시각 토큰 간 Coverage로 대체하고 민감도와 결합한 방법(Ours)을 구성했습니다. 구성 요소를 분리하여 비교하고, Projector의 이전(Pre)과 이후(Post) 중 어느 특징 공간에서 선택하는 것이 유리한지도 조사했습니다.
 
-| 비교 | 11.1% | 22.2% |
+LLaVA-OneVision Qwen2-0.5B에서 POPE 방식 474문항, GQA 300문항, TextVQA 300문항을 고정해 **1,074문항·18,258개 추론 조건**을 평가했습니다. 내용 시각 토큰 유지율은 11.1%, 22.2%로 통제했습니다. 원 논문 전체를 재현한 것이 아니라 핵심 연산을 공통 모델과 평가 조건에 적용한 비교 연구입니다.
+
+## 주요 결과
+
+| 비교 | 11.1% 유지 | 22.2% 유지 |
 |---|---:|---:|
-| Ours Post의 Avg. Rel. | 88.60% | 94.45% |
+| Coverage-only Post 평균 상대 성능 | **88.80%** | 93.07% |
+| Ours Post 평균 상대 성능 | 88.60% | **94.45%** |
 | Coverage-only Post − Diversity-only Post | +11.26%p | +9.68%p |
 | Ours Post − ZOO-Prune Post | +7.39%p | +7.56%p |
 | Ours Post − Ours Pre | +4.75%p | +4.86%p |
 | Ours Post − Coverage-only Post | −0.20%p | +1.38%p |
 
-Avg. Rel.은 각 벤치마크 성능을 Full 성능으로 나눈 뒤 평균한 값입니다. Ours Post의 ZOO-Prune 대비 이득은 TextVQA에서 컸지만 POPE F1은 두 예산에서 낮았습니다. Coverage-only Post에 Sensitivity를 추가했을 때 Avg. Rel. 차이의 95% 신뢰구간은 11.1%에서 [−3.03, +2.64]%p, 22.2%에서 [−1.16, +3.99]%p였으며 두 구간 모두 0을 포함했습니다. Projector 이후(Post) 공간의 평균 성능은 높았으나 Projector의 비선형 변환을 원인으로 확정할 수는 없습니다. [전체 결과와 구간](EXPERIMENT_RESULTS.md)
+평균 상대 성능은 세 벤치마크 각각의 Full 대비 성능 비율을 평균한 지표입니다. 이미지 단위 paired cluster bootstrap 10,000회에서 Coverage와 Diversity의 평균 성능 차이 및 Ours의 Pre/Post 차이는 두 유지율에서 95% 신뢰구간이 0을 제외했습니다. 다중 비교에 대한 보정은 하지 않았습니다.
 
-선택 토큰 중 Base view 비중은 POPE 방식/GQA/TextVQA 순으로 11.1% 유지율에서 Sensitivity-only 79.1/80.7/47.8%, Random 30.0/34.2/13.5%, Ours Post 51.9/62.5/26.9%였습니다. 22.2%에서도 Sensitivity-only는 67.4/71.5/37.2%로 Random의 29.4/33.6/13.2%보다 높았습니다. 문항별 토큰을 합산한 비중이며, 이 집중 현상과 성능 간 인과관계는 검증하지 않았습니다.
+반면 Sensitivity 추가 효과는 11.1%에서 [−3.03, +2.64]%p, 22.2%에서 [−1.16, +3.99]%p로 두 구간 모두 0을 포함했습니다. **Coverage의 기여는 비교적 명확했으나 Sensitivity를 더했을 때의 추가 이점은 확정하지 못했습니다.** Ours Post는 ZOO-Prune 기반 비교군에 비해 TextVQA 성능은 높았지만 POPE F1은 낮았습니다.
 
-## 효율성과 사례
+추가 분석에서는 GQA 11.1% 유지율에서 Sensitivity-only가 전체를 축소한 Base view에서 80.7%의 토큰을 선택한 반면, Random은 34.2%, Coverage-only Post는 41.1%를 선택했습니다. 이러한 집중 현상이 성능에 미치는 인과적 영향은 아직 검증하지 않았습니다.
 
-GTX 1660 SUPER에서 대표 6문항으로 독립 실측 306회를 수행했습니다. TextVQA p90의 22.2% 조건에서 Full 49.00초, ZOO-Prune Post 15.08초, Ours Post 18.89초였고, 선택 함수는 약 0.12초와 3.91초였습니다. 이 대표 입력에서는 Coverage의 반복 선택 비용이 드러났습니다.
+## 추론 효율과 연구의 한계
 
-C06의 거울 질문에서 Ours Post가 ZOO-Prune의 오답을 바로잡았지만, C12의 휴대전화 질문에서는 Ours Post, Sensitivity-only, Diversity-only Post가 오답이었고 ZOO-Prune Post와 Coverage-only Post는 정답이었습니다. C14의 live(1.0)와 live music(0.9)은 정답 일치 빈도에 따른 점수 차이의 가능성을 보여 줍니다. C13의 채소 질문은 Coverage-only Post를 결합 방법이 이기지 못한 예시입니다. C04에서는 Pre가, C09에서는 Post가 유리했습니다. 사례는 전체 빈도나 인과를 대신하지 않습니다.
+GTX 1660 SUPER에서 대표 6문항으로 306회 독립 실측을 수행했습니다. TextVQA 토큰 수 90분위 대표 문항의 22.2% 유지율에서 Full 49.00초, ZOO-Prune Post 15.08초, Ours Post 18.89초였습니다. Coverage의 반복 선택 비용을 줄이는 것이 중요한 후속 과제임을 확인했습니다. 이 실측을 전체 데이터의 평균 속도로 일반화할 수는 없습니다.
 
-## 한계와 후속 연구
+이 연구는 단일 모델과 기본 단일 Seed, 고정 부분집합에 한정됩니다. COCO 기반 POPE 방식의 정답은 주석에서 구성했으며 사람 검토를 생략했습니다. GQA는 사후에 동일한 정규화 규칙을 모든 방법에 적용해 재채점하고 기존 점수도 보존했습니다.
 
-단일 모델과 기본 단일 Seed, 고정 부분집합을 사용했으며 별도 COCO POPE 방식 정답을 사람이 검토하지 않았습니다. 독립 추론 시간 측정도 여섯 문항에 한정됩니다. 후속 연구에서는 Coverage 계산량을 줄이는 선택 전략, Base와 tile 간 균형, 입력별 적응형 Sensitivity를 우선 검증하고자 합니다. 이후 비선형 Projector의 표현 변화가 어떤 입력에서 실제로 도움이 되는지 다른 모델과 Seed에서 확인하겠습니다. [상세 연구 보고서](RESEARCH_REPORT_KO.md)
+## 후속 연구 방향
+
+- Coverage 연산의 계산 비용을 줄이는 방법
+- Base view와 Tile 간 토큰 배분이 성능에 미치는 영향
+- 입력에 따라 Sensitivity의 가중치를 조절하는 방법
+
+[README](../README.md) · [상세 연구 보고서](RESEARCH_REPORT_KO.md) · [실험 결과와 신뢰구간](EXPERIMENT_RESULTS.md) · [실험 방법론](METHODOLOGY.md)
