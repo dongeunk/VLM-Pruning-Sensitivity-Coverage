@@ -121,7 +121,7 @@ TextVQA에서 Sensitivity 추가 효과를 제외한 앞의 세 비교는 두 �
 
 [벤치마크별 전체 성능표 및 95% 신뢰구간](docs/EXPERIMENT_RESULTS.md)
 
-### 4.3 Sensitivity는 어떤 토큰에 집중하는가?
+## 5. Sensitivity는 어떤 토큰에 집중하는가?
 
 실험에 사용한 **LLaVA-OneVision Qwen2-0.5B** 모델은 고해상도 이미지를 두 가지 방식으로 처리한다.
 
@@ -145,7 +145,7 @@ Sensitivity만 사용하면 이미지 전체를 담은 토큰에 선택이 집�
 
 [전체 Base/Tile 분포 그림](figures/additional/base_tile_share.png) · [벤치마크별 점수와 추가 비교](docs/EXPERIMENT_RESULTS.md)
 
-## 5. 토큰을 줄이면 실제로 얼마나 빨라지는가?
+## 6. 토큰을 줄이면 실제로 얼마나 빨라지는가?
 
 GTX 1660 SUPER에서 TextVQA의 토큰 수 90분위 대표 문항에 대한 22.2% 유지율 조건을 독립 측정했다. 아래는 각각 세 번 실측한 전체 추론 시간의 중앙값이다.
 
@@ -160,7 +160,7 @@ Ours Post는 Full보다 빨랐지만 ZOO-Prune 기반 비교군보다는 느렸�
 
 [효율성 세부 결과](docs/EXPERIMENT_RESULTS.md) · [정확도와 실측 시간 비교 그림](figures/efficiency/accuracy_vs_latency.png)
 
-## 6. 결론과 후속 연구
+## 7. 결론과 후속 연구
 
 Sensitivity와 Coverage를 결합하는 것이 항상 유리할 것으로 예상했지만, 구성 요소를 분리해 보니 **Coverage 자체가 큰 역할을 했고 Sensitivity의 추가 효과는 불확실했다.** Coverage를 Projector 이후 특징으로 계산했을 때 평균 상대 성능이 높았지만 그 원인은 아직 검증하지 못했다.
 
@@ -174,7 +174,7 @@ Sensitivity와 Coverage를 결합하는 것이 항상 유리할 것으로 예상
 
 [한계 상세](docs/LIMITATIONS.md) · [후속 연구 계획](docs/FUTURE_WORK.md) · [이전 연구: VLM-Pruning-Spatial-Coverage](https://github.com/dongeunk/VLM-Pruning-Spatial-Coverage) (다른 모델과 평가 조건)
 
-## 7. 공개 자료와 재현 범위
+## 8. 공개 자료와 재현 범위
 
 | 자료 | 내용 |
 |---|---|
