@@ -8,7 +8,7 @@
 
 ## 1. 핵심 결과
 
-**Pre / Post의 의미:** Coverage를 계산할 때 Projector 이전(Pre) 또는 이후(Post)의 시각 토큰 특징을 사용한다는 뜻이다. Sensitivity의 계산 방식은 두 조건에서 동일하다. 이름에 Post가 붙은 Diversity 비교군은 Projector 이후 특징으로 Diversity를 계산한다.
+**Pre / Post의 의미:** Diversity 와 Coverage를 계산할 때 Projector 이전(Pre) 또는 이후(Post)의 시각 토큰 특징을 사용한다는 뜻이다.
 
 | 연구 질문 | 실험에서 확인한 결과 |
 |---|---|
