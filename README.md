@@ -134,18 +134,25 @@ TextVQA에서는 Sensitivity를 제외한 Coverage-only Post도 Diversity-only P
 
 ### 4.3 Sensitivity는 어떤 토큰에 집중하는가?
 
-OneVision의 AnyRes 구조는 이미지 전체를 축소한 Base view와 세부 영역을 담은 고해상도 Tile을 함께 사용한다. Sensitivity-only는 세 데이터 모두에서 Base view 토큰에 집중하는 경향을 보였다.
+OneVision은 고해상도 이미지를 두 가지 방식으로 처리한다.
 
-GQA에서 토큰 11.1%를 남긴 경우:
+- **Base view:** 이미지 전체를 축소한 것으로, 전체적인 장면과 맥락을 파악하는 데 도움이 된다.
+- **Tile:** 이미지를 여러 영역으로 나눈 것으로, 작은 물체나 글자 등 세부 정보를 파악하는 데 도움이 된다.
 
-| 방법 | 선택 토큰 중 Base view 비중 |
-|---|---:|
-| Random | 34.2% |
-| Sensitivity-only | **80.7%** |
-| Coverage-only Post | 41.1% |
-| Ours Post | 62.5% |
+GQA에서 가지치기 전 토큰은 Base view가 33.3%, Tile이 66.7%였다. 토큰을 11.1%만 남긴 뒤, **선택된 토큰이 어디에서 왔는지** 비교했다.
 
-이는 민감도가 높은 토큰만 고르면 세부 Tile 정보가 상대적으로 덜 선택될 수 있음을 보여준다. Sensitivity-only의 평균 상대 성능도 Random보다 낮았다. 다만 Base 집중이 성능 저하를 직접 일으켰다는 인과관계는 검증하지 않았다.
+| 방법 | Base view 비중 | Tile 비중 |
+|---|---:|---:|
+| Random | 34.2% | 65.8% |
+| Sensitivity-only | **80.7%** | **19.3%** |
+| Coverage-only Post | 41.1% | 58.9% |
+| Ours Post | 62.5% | 37.5% |
+
+예를 들어 토큰 100개를 남긴다고 가정하면, Sensitivity-only는 약 81개를 Base view에서, 약 19개를 Tile에서 선택한 셈이다. 반면 Coverage-only Post는 Tile에서도 약 59개를 선택한다.
+
+Sensitivity만 사용하면 이미지 전체를 담은 토큰에 선택이 집중되어 세부 정보가 충분히 남지 않을 가능성이 있다. 실제로 이 조건에서 Sensitivity-only의 GQA 정확도는 38.0%로 Random(48.0%)보다 낮았다. Coverage를 함께 사용한 Ours Post에서는 Base view 집중이 완화되고 정확도도 51.0%로 높아졌다.
+
+**Projector의 입력 변화에 민감한 토큰이 반드시 질문에 답하는 데 중요한 토큰인 것은 아닐 수 있다.** 이러한 Base view 집중 경향은 세 벤치마크에서 모두 관찰됐지만, 집중 현상이 성능 저하의 직접적인 원인인지는 아직 검증하지 않았다.
 
 [전체 Base/Tile 분포 그림](figures/additional/base_tile_share.png) · [벤치마크별 점수와 추가 비교](docs/EXPERIMENT_RESULTS.md)
 
