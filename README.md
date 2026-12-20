@@ -121,29 +121,71 @@ TextVQA에서 Sensitivity 추가 효과를 제외한 앞의 세 비교는 두 �
 
 [벤치마크별 전체 성능표 및 95% 신뢰구간](docs/EXPERIMENT_RESULTS.md)
 
-## 5. Sensitivity는 어떤 토큰에 집중하는가?
+## 5. 토큰 선택 특성과 태스크별 장점·한계
+
+### 5.1 Base view와 Tile의 토큰 선택 경향
 
 실험에 사용한 **LLaVA-OneVision Qwen2-0.5B** 모델은 고해상도 이미지를 두 가지 방식으로 처리한다.
 
-- **Base view:** 이미지 전체를 축소한 것으로, 전체적인 장면과 맥락을 파악하는 데 도움이 된다.
-- **Tile:** 이미지를 여러 영역으로 나눈 것으로, 작은 물체나 글자 등 세부 정보를 파악하는 데 도움이 된다.
+- **Base view:** 이미지 전체를 축소한 시각 토큰으로, 장면 전체와 맥락을 파악하는 데 도움이 된다.
+- **Tile:** 이미지를 여러 영역으로 나누어 고해상도로 처리한 시각 토큰으로, 작은 물체나 글자 등 세부 정보를 파악하는 데 도움이 된다.
 
-GQA에서 가지치기 전 토큰은 Base view가 33.3%, Tile이 66.7%였다. 토큰을 11.1%만 남긴 뒤, **선택된 토큰이 어디에서 왔는지** 비교했다.
+GQA에서 가지치기 전 내용 시각 토큰은 Base view가 33.3%, Tile이 66.7%였다. 11.1% 유지율에서 300문항의 선택 토큰 누계(방법당 73,062개)를 비교했다.
 
 | 방법 | Base view 비중 | Tile 비중 |
 |---|---:|---:|
 | Random | 34.2% | 65.8% |
 | Sensitivity-only | **80.7%** | **19.3%** |
+| Diversity-only Post | 23.4% | 76.6% |
 | Coverage-only Post | 41.1% | 58.9% |
 | Ours Post | 62.5% | 37.5% |
 
-예를 들어 토큰 100개를 남긴다고 가정하면, Sensitivity-only는 약 81개를 Base view에서, 약 19개를 Tile에서 선택한 셈이다. 반면 Coverage-only Post는 Tile에서도 약 59개를 선택한다.
+관찰된 분포와 선택 기준을 함께 해석하면 다음과 같다.
 
-Sensitivity만 사용하면 이미지 전체를 담은 토큰에 선택이 집중되어 세부 정보가 충분히 남지 않을 가능성이 있다. 실제로 이 조건에서 Sensitivity-only의 GQA 정확도는 38.0%로 Random(48.0%)보다 낮았다. Coverage를 함께 사용한 Ours Post에서는 Base view 집중이 완화되고 정확도도 51.0%로 높아졌다.
+- **Sensitivity:** Base 토큰을 상대적으로 선호하며 일부 특징이 두드러지는 영역에 집중하는 경향이 있다. Projector의 입력 변화에 민감한 특징이 반드시 질문에 중요한 것은 아니다.
+- **Diversity:** 선택 집합의 특징 다양성을 높인다. GQA와 POPE에서 원래 후보 구성과 비교해 Tile 비중이 상대적으로 높았다. TextVQA에서는 원래 후보 비중과 유사하므로 모든 태스크에서 Tile을 선호한다고 일반화할 수는 없다.
+- **Coverage:** 전체 시각 토큰의 특징을 잘 대표하는 토큰을 선택한다.
+- **Ours Post:** Coverage 증가량에 Sensitivity 가중치를 반영하므로 Coverage-only보다 Base 비중이 높아지는 경향을 보였다. 동일한 예산 안에서 선택 순위와 배분이 달라지는 것이지 토큰을 추가로 남기는 것은 아니다.
 
-**Projector의 입력 변화에 민감한 토큰이 반드시 질문에 답하는 데 중요한 토큰인 것은 아닐 수 있다.** 이러한 Base view 집중 경향은 세 벤치마크에서 모두 관찰됐지만, 집중 현상이 성능 저하의 직접적인 원인인지는 아직 검증하지 않았다.
+GQA 11.1% 조건에서 Sensitivity-only의 정확도는 38.0%로 Random(48.0%)보다 낮았지만 Ours Post에서는 Base 집중이 완화되고 정확도가 51.0%로 높아졌다. 다만 Base 집중 또는 완화가 성능 차이의 직접적인 원인인지는 검증하지 않았다.
 
-[전체 Base/Tile 분포 그림](figures/additional/base_tile_share.png) · [벤치마크별 점수와 추가 비교](docs/EXPERIMENT_RESULTS.md)
+[전체 Base/Tile 분포 그림](figures/additional/base_tile_share.png) · [벤치마크별 성능](docs/EXPERIMENT_RESULTS.md)
+
+### 5.2 장점 사례 — TextVQA의 문자 정보 보존 (C14)
+
+**질문:** 이 가게에서는 어떤 종류의 음악을 연주하는가? (22.2% 유지율)
+
+| 방법 | LIVE MUSIC 영역 덮임률 | 모델 응답 | 점수 |
+|---|---:|---|---:|
+| Sensitivity-only | 50.8% | tandoori | 0.00 |
+| Diversity-only Post | 41.1% | hip hop | 0.00 |
+| ZOO-Prune Post | 46.6% | live | **1.00** |
+| Coverage-only Post | 67.6% | guitar | 0.00 |
+| Ours Post | **70.2%** | live music | 0.90 |
+
+Ours Post는 Coverage-only보다 Base 비중을 높이면서(11.0% → 17.1%) 정답 관련 간판 영역을 더 넓게 보존했다. 11.1%에서도 해당 영역 덮임률은 36.3% → 42.2%, 평가 점수는 0.00 → 0.90이었다. 22.2%에서 ZOO-Prune의 점수가 Ours Post보다 높았으며, Ours Post 또한 질문과 무관한 INDIAN 간판을 보존했다.
+
+**TextVQA 성능 향상에 대한 가설:** Coverage가 이미지 특징의 대표성을 확보하고 Sensitivity가 Projector에 민감한 특징을 우선 보존하면서, 문자 인식에 필요한 일부 특징이 더 효과적으로 남았을 가능성이 있다. 전체 TextVQA에서 Ours Post − Coverage-only Post는 11.1% / 22.2% 유지율에서 각각 +3.20%p / +2.57%p였으나 두 95% 신뢰구간은 0을 포함했다. 정성적 사례는 이 가설과 일치하지만 인과관계를 증명하지는 않는다.
+
+### 5.3 한계 사례 — POPE의 작은 배경 객체 식별 실패 (F22-B)
+
+**질문:** 이미지에 자동차가 있는가? (22.2% 유지율, 정답 Yes)
+
+| 방법 | 자동차 영역 덮임률 | 모델 응답 | 점수 |
+|---|---:|---|---:|
+| Sensitivity-only | **73.3%** | No | 0 |
+| Diversity-only Post | 52.3% | No | 0 |
+| ZOO-Prune Post | 44.3% | No | 0 |
+| Coverage-only Post | 22.7% | Yes | **1** |
+| Ours Post | 35.6% | No | 0 |
+
+이미지의 두드러진 객체는 연이지만 질문 대상인 자동차들은 화면의 먼 배경에 있다. Ours Post는 Coverage-only보다 Base 비중이 높고(25.9% → 37.5%) Tile 비중이 낮았으며(74.1% → 62.5%), 자동차 영역을 더 많이 덮고도 오답을 생성했다. Coverage-only가 덮었지만 Ours Post의 어떤 선택 footprint에도 포함되지 않은 자동차 영역도 116픽셀 존재했다. 이 사례는 단순한 픽셀 덮임률만으로 성능을 설명하기 어렵다는 점을 보여준다.
+
+**POPE 성능 저하에 대한 가설:** 제한된 예산에서 Sensitivity가 Base 토큰 쪽으로 배분을 이동시키면서 작은 객체의 존재 여부를 판단하는 데 필요한 고해상도 Tile 특징을 충분히 보존하지 못할 가능성이 있다. Coverage-only만 정답인 사례 중 선정한 6개에서는 모두 Ours Post의 Base 비중이 더 높았다(평균 약 +20.0%p). 또한 두 유지율의 전체 해당 조건 26건 중 23건(88.5%)은 주석상 존재하는 객체에 No라고 응답한 False Negative였다. 나머지 3건은 False Positive였다. 이는 Coverage-only만 정답인 조건에 한정된 분포이며, 전체 POPE 오류의 유형별 빈도나 Tile 손실의 인과적 증거는 아니다. 전체 POPE F1 차이는 −2.44%p / −1.51%p였다.
+
+원본 이미지가 포함된 사례 그림은 개별 이미지의 재배포 조건을 확인한 뒤 공개할 예정이다. 두 사례의 덮임률은 선택된 Base와 Tile 토큰의 기하학적 입력 패치 영역을 원본 픽셀에 투영하여 합집합한 비율이다. C14는 수동 지정한 문자 영역, F22-B는 COCO 주석의 자동차 인스턴스 영역을 사용했다. 이는 인코더의 문맥화된 특징이나 receptive field, 모델이 실제로 사용한 근거와 동일하지 않다.
+
+**해석 및 후속 검증:** Sensitivity 결합의 효과는 태스크와 입력 특성에 따라 달라질 가능성이 있다. 향후 같은 토큰 예산에서 Base/Tile 선택 개수를 통제하여 배분 효과와 선택 기준 자체의 효과를 분리하고자 한다.
 
 ## 6. 토큰을 줄이면 실제로 얼마나 빨라지는가?
 
