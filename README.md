@@ -121,7 +121,7 @@ TextVQA에서 Sensitivity 추가 효과를 제외한 앞의 세 비교는 두 �
 
 [벤치마크별 전체 성능표 및 95% 신뢰구간](docs/EXPERIMENT_RESULTS.md)
 
-## 5. 토큰 선택 특성과 태스크별 장점·한계
+## 5. Sensitivity + Coverage의 장점과 한계
 
 ### 5.1 Base view와 Tile의 토큰 선택 경향
 
@@ -137,6 +137,7 @@ GQA에서 가지치기 전 내용 시각 토큰은 Base view가 33.3%, Tile이 6
 | Random | 34.2% | 65.8% |
 | Sensitivity-only | **80.7%** | **19.3%** |
 | Diversity-only Post | 23.4% | 76.6% |
+| ZOO-Prune Post | 52.9% | 47.1% |
 | Coverage-only Post | 41.1% | 58.9% |
 | Ours Post | 62.5% | 37.5% |
 
