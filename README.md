@@ -154,23 +154,25 @@ GQA 11.1% 조건에서 Sensitivity-only의 정확도는 38.0%로 Random(48.0%)�
 
 ### 5.2 장점 사례 — TextVQA의 문자 정보 보존 (C14)
 
-**질문:** 이 가게에서는 어떤 종류의 음악을 연주하는가? (11.1% 유지율)
+**질문:** 이 가게에서는 어떤 종류의 음악을 연주하는가? (22.2% 유지율)
 
-![C14 TextVQA 11.1% 유지율: 원본과 다섯 방법의 Base-only, Tile-only, 통합 선택 비교](figures/qualitative/C14_11p1.png)
+![C14 TextVQA 22.2% 유지율: 원본과 다섯 방법의 Base-only, Tile-only, 통합 선택 비교](figures/qualitative/C14_22p2.png)
 
 *원본 사진: Brett Jordan, [Brendan Behan](https://www.flickr.com/photos/x1brett/1204676088/) ([CC BY 2.0](https://creativecommons.org/licenses/by/2.0/)), TextVQA / Open Images ID `48d130043bbf9df7`. 수정: 토큰 선택 영역의 색상 오버레이, 비선택 영역의 밝은 반투명(흐림) 처리, 비교 패널 구성.*
 
 | 방법 | LIVE MUSIC 영역 덮임률 | 모델 응답 | 점수 |
 |---|---:|---|---:|
-| Sensitivity-only | 13.1% | tandori | 0.00 |
-| Diversity-only Post | 24.4% | indian | 0.00 |
-| ZOO-Prune Post | 20.4% | indian | 0.00 |
-| Coverage-only Post | 36.3% | gins | 0.00 |
-| Ours Post | **42.2%** | **live music** | **0.90** |
+| Sensitivity-only | 50.8% | tandoori | 0.00 |
+| Diversity-only Post | 41.1% | hip hop | 0.00 |
+| ZOO-Prune Post | 46.6% | live | **1.00** |
+| Coverage-only Post | 67.6% | guitar | 0.00 |
+| Ours Post | **70.2%** | **live music** | 0.90 |
 
-Ours Post는 Coverage-only보다 Base 비중을 높이면서(9.9% → 17.6%) 정답 관련 LIVE MUSIC 영역을 더 넓게 보존했다(+5.9%p). 동일한 720개 토큰 예산에서 다섯 방법 중 Ours Post만 정답에 해당하는 응답을 생성했다. Sensitivity-only와 ZOO-Prune Post는 INDIAN 간판 영역도 각각 67.4%, 72.1% 덮은 반면 LIVE MUSIC 영역의 덮임률은 상대적으로 낮았다. Ours Post 역시 INDIAN 간판 영역을 49.4% 보존했으므로 질문 관련 정보만 선택하는 것은 아니다. 22.2%에서도 Ours Post는 Coverage-only보다 높은 점수를 얻었지만 ZOO-Prune Post(1.00점)가 Ours Post(0.90점)보다 높았다.
+Ours Post는 다섯 방법 중 LIVE MUSIC 영역을 가장 넓게 보존했고(70.2%), 실제 간판 문구와 동일한 답변을 생성했다. ZOO-Prune은 해당 영역의 46.6%를 덮고 `live`라고 응답했다.
 
-**TextVQA 성능 향상에 대한 가설:** Coverage가 이미지 특징의 대표성을 확보하고 Sensitivity가 Projector에 민감한 특징을 우선 보존하면서, 문자 인식에 필요한 일부 특징이 더 효과적으로 남았을 가능성이 있다. 전체 TextVQA에서 Ours Post − Coverage-only Post는 11.1% / 22.2% 유지율에서 각각 +3.20%p / +2.57%p였으나 두 95% 신뢰구간은 0을 포함했다. 정성적 사례는 이 가설과 일치하지만 인과관계를 증명하지는 않는다.
+TextVQA의 점수 차이는 사람의 정답과 일치하는 정도를 평가하기 때문이다. 정답 10개 중 `live`는 6개, `live music`은 3개였으므로 각각 1.00점과 0.90점을 받았다. 두 응답 모두 의미상 적절하며, Ours Post가 더 완전한 간판 문구를 출력했다.
+
+**장점:** Sensitivity와 Coverage의 결합이 문자 인식에 중요한 시각 정보를 보존하는 데 도움이 될 가능성을 보여준다. 전체 TextVQA에서도 Coverage-only보다 +3.20%p / +2.57%p 높았다(11.1% / 22.2%, 통계적으로 유의하지 않음).
 
 ### 5.3 한계 사례 — POPE의 작은 배경 객체 식별 실패 (F22-B)
 
@@ -188,13 +190,11 @@ Ours Post는 Coverage-only보다 Base 비중을 높이면서(9.9% → 17.6%) 정
 | Coverage-only Post | 22.7% | Yes | **1** |
 | Ours Post | 35.6% | No | 0 |
 
-이미지의 두드러진 객체는 연이지만 질문 대상인 자동차들은 화면의 먼 배경에 있다. Ours Post는 Coverage-only보다 Base 비중이 높고(25.9% → 37.5%) Tile 비중이 낮았으며(74.1% → 62.5%), 자동차 영역을 더 많이 덮고도 오답을 생성했다. Coverage-only가 덮었지만 Ours Post의 어떤 선택 footprint에도 포함되지 않은 자동차 영역도 116픽셀 존재했다. 이 사례는 단순한 픽셀 덮임률만으로 성능을 설명하기 어렵다는 점을 보여준다.
+Ours Post는 Coverage-only보다 자동차 영역을 더 넓게 덮고도 오답을 생성했다. Base 선택 비중은 25.9%에서 37.5%로 증가했고, Tile 비중은 74.1%에서 62.5%로 감소했다.
 
-**POPE 성능 저하에 대한 가설:** 제한된 예산에서 Sensitivity가 Base 토큰 쪽으로 배분을 이동시키면서 작은 객체의 존재 여부를 판단하는 데 필요한 고해상도 Tile 특징을 충분히 보존하지 못할 가능성이 있다. Coverage-only만 정답인 사례 중 선정한 6개에서는 모두 Ours Post의 Base 비중이 더 높았다(평균 약 +20.0%p). 또한 두 유지율의 전체 해당 조건 26건 중 23건(88.5%)은 주석상 존재하는 객체에 No라고 응답한 False Negative였다. 나머지 3건은 False Positive였다. 이는 Coverage-only만 정답인 조건에 한정된 분포이며, 전체 POPE 오류의 유형별 빈도나 Tile 손실의 인과적 증거는 아니다. 전체 POPE F1 차이는 −2.44%p / −1.51%p였다.
+**한계:** Sensitivity와 Coverage를 결합할 때 작은 객체를 식별하는 데 필요한 세밀한 Tile 정보가 부족해질 가능성이 있다. Coverage-only만 정답인 26개 조건 중 23개(88.5%)에서 Ours Post는 존재하는 객체를 발견하지 못했다. 전체 POPE F1도 Coverage-only보다 낮았다.
 
-두 사례 그림의 원본 사진과 수정된 시각화는 위에 명시한 사진별 CC BY 2.0 조건에 따라 제공한다. 데이터셋 주석의 CC BY 4.0 및 프로젝트 코드의 Apache-2.0과 구분된다. 두 사례의 덮임률은 선택된 Base와 Tile 토큰의 기하학적 입력 패치 영역을 원본 픽셀에 투영하여 합집합한 비율이다. C14는 수동 지정한 문자 영역, F22-B는 COCO 주석의 자동차 인스턴스 영역을 사용했다. 이는 인코더의 문맥화된 특징이나 receptive field, 모델이 실제로 사용한 근거와 동일하지 않다.
-
-**해석 및 후속 검증:** Sensitivity 결합의 효과는 태스크와 입력 특성에 따라 달라질 가능성이 있다. 향후 같은 토큰 예산에서 Base/Tile 선택 개수를 통제하여 배분 효과와 선택 기준 자체의 효과를 분리하고자 한다.
+두 그림은 각 사진의 CC BY 2.0 조건에 따라 공개한다. 영역 덮임률은 지정한 객체·문자 영역 중 선택 토큰의 이미지 패치에 포함되는 픽셀 비율이며, 단어별 선택량이나 실제 추론 근거를 측정한 것은 아니다. 원인 가설은 추가 실험으로 검증할 필요가 있다.
 
 ## 6. 토큰을 줄이면 실제로 얼마나 빨라지는가?
 
