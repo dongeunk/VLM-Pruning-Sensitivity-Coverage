@@ -155,6 +155,10 @@ GQA 11.1% 조건에서 Sensitivity-only의 정확도는 38.0%로 Random(48.0%)�
 
 **질문:** 이 가게에서는 어떤 종류의 음악을 연주하는가? (11.1% 유지율)
 
+![C14 TextVQA 11.1% 유지율: 원본과 다섯 방법의 Base-only, Tile-only, 통합 선택 비교](figures/qualitative/C14_11p1.png)
+
+*원본 사진: Brett Jordan, [Brendan Behan](https://www.flickr.com/photos/x1brett/1204676088/) ([CC BY 2.0](https://creativecommons.org/licenses/by/2.0/)), TextVQA / Open Images ID `48d130043bbf9df7`. 수정: 토큰 선택 영역의 색상 오버레이, 비선택 영역의 밝은 반투명(흐림) 처리, 비교 패널 구성.*
+
 | 방법 | LIVE MUSIC 영역 덮임률 | 모델 응답 | 점수 |
 |---|---:|---|---:|
 | Sensitivity-only | 13.1% | tandori | 0.00 |
@@ -171,6 +175,10 @@ Ours Post는 Coverage-only보다 Base 비중을 높이면서(9.9% → 17.6%) 정
 
 **질문:** 이미지에 자동차가 있는가? (22.2% 유지율, 정답 Yes)
 
+![F22-B POPE 22.2% 유지율: 원본과 다섯 방법의 Base-only, Tile-only, 통합 선택 비교](figures/qualitative/F22-B_22p2.png)
+
+*원본 사진: Chris Osborne, [streatham common kite day in full effect. nice bit of wind for it! #fb](https://www.flickr.com/photos/45809285@N00/4510111045/) ([CC BY 2.0](https://creativecommons.org/licenses/by/2.0/)), COCO val2014 이미지 ID `433515`. 수정: 토큰 선택 영역의 색상 오버레이, 비선택 영역의 밝은 반투명(흐림) 처리, 비교 패널 구성.*
+
 | 방법 | 자동차 영역 덮임률 | 모델 응답 | 점수 |
 |---|---:|---|---:|
 | Sensitivity-only | **73.3%** | No | 0 |
@@ -183,7 +191,7 @@ Ours Post는 Coverage-only보다 Base 비중을 높이면서(9.9% → 17.6%) 정
 
 **POPE 성능 저하에 대한 가설:** 제한된 예산에서 Sensitivity가 Base 토큰 쪽으로 배분을 이동시키면서 작은 객체의 존재 여부를 판단하는 데 필요한 고해상도 Tile 특징을 충분히 보존하지 못할 가능성이 있다. Coverage-only만 정답인 사례 중 선정한 6개에서는 모두 Ours Post의 Base 비중이 더 높았다(평균 약 +20.0%p). 또한 두 유지율의 전체 해당 조건 26건 중 23건(88.5%)은 주석상 존재하는 객체에 No라고 응답한 False Negative였다. 나머지 3건은 False Positive였다. 이는 Coverage-only만 정답인 조건에 한정된 분포이며, 전체 POPE 오류의 유형별 빈도나 Tile 손실의 인과적 증거는 아니다. 전체 POPE F1 차이는 −2.44%p / −1.51%p였다.
 
-원본 이미지가 포함된 사례 그림은 개별 이미지의 재배포 조건을 확인한 뒤 공개할 예정이다. 두 사례의 덮임률은 선택된 Base와 Tile 토큰의 기하학적 입력 패치 영역을 원본 픽셀에 투영하여 합집합한 비율이다. C14는 수동 지정한 문자 영역, F22-B는 COCO 주석의 자동차 인스턴스 영역을 사용했다. 이는 인코더의 문맥화된 특징이나 receptive field, 모델이 실제로 사용한 근거와 동일하지 않다.
+두 사례 그림의 원본 사진과 수정된 시각화는 위에 명시한 사진별 CC BY 2.0 조건에 따라 제공한다. 데이터셋 주석의 CC BY 4.0 및 프로젝트 코드의 Apache-2.0과 구분된다. 두 사례의 덮임률은 선택된 Base와 Tile 토큰의 기하학적 입력 패치 영역을 원본 픽셀에 투영하여 합집합한 비율이다. C14는 수동 지정한 문자 영역, F22-B는 COCO 주석의 자동차 인스턴스 영역을 사용했다. 이는 인코더의 문맥화된 특징이나 receptive field, 모델이 실제로 사용한 근거와 동일하지 않다.
 
 **해석 및 후속 검증:** Sensitivity 결합의 효과는 태스크와 입력 특성에 따라 달라질 가능성이 있다. 향후 같은 토큰 예산에서 Base/Tile 선택 개수를 통제하여 배분 효과와 선택 기준 자체의 효과를 분리하고자 한다.
 
