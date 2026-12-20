@@ -153,17 +153,17 @@ GQA 11.1% 조건에서 Sensitivity-only의 정확도는 38.0%로 Random(48.0%)�
 
 ### 5.2 장점 사례 — TextVQA의 문자 정보 보존 (C14)
 
-**질문:** 이 가게에서는 어떤 종류의 음악을 연주하는가? (22.2% 유지율)
+**질문:** 이 가게에서는 어떤 종류의 음악을 연주하는가? (11.1% 유지율)
 
 | 방법 | LIVE MUSIC 영역 덮임률 | 모델 응답 | 점수 |
 |---|---:|---|---:|
-| Sensitivity-only | 50.8% | tandoori | 0.00 |
-| Diversity-only Post | 41.1% | hip hop | 0.00 |
-| ZOO-Prune Post | 46.6% | live | **1.00** |
-| Coverage-only Post | 67.6% | guitar | 0.00 |
-| Ours Post | **70.2%** | live music | 0.90 |
+| Sensitivity-only | 13.1% | tandori | 0.00 |
+| Diversity-only Post | 24.4% | indian | 0.00 |
+| ZOO-Prune Post | 20.4% | indian | 0.00 |
+| Coverage-only Post | 36.3% | gins | 0.00 |
+| Ours Post | **42.2%** | **live music** | **0.90** |
 
-Ours Post는 Coverage-only보다 Base 비중을 높이면서(11.0% → 17.1%) 정답 관련 간판 영역을 더 넓게 보존했다. 11.1%에서도 해당 영역 덮임률은 36.3% → 42.2%, 평가 점수는 0.00 → 0.90이었다. 22.2%에서 ZOO-Prune의 점수가 Ours Post보다 높았으며, Ours Post 또한 질문과 무관한 INDIAN 간판을 보존했다.
+Ours Post는 Coverage-only보다 Base 비중을 높이면서(9.9% → 17.6%) 정답 관련 LIVE MUSIC 영역을 더 넓게 보존했다(+5.9%p). 동일한 720개 토큰 예산에서 다섯 방법 중 Ours Post만 정답에 해당하는 응답을 생성했다. Sensitivity-only와 ZOO-Prune Post는 INDIAN 간판 영역도 각각 67.4%, 72.1% 덮은 반면 LIVE MUSIC 영역의 덮임률은 상대적으로 낮았다. Ours Post 역시 INDIAN 간판 영역을 49.4% 보존했으므로 질문 관련 정보만 선택하는 것은 아니다. 22.2%에서도 Ours Post는 Coverage-only보다 높은 점수를 얻었지만 ZOO-Prune Post(1.00점)가 Ours Post(0.90점)보다 높았다.
 
 **TextVQA 성능 향상에 대한 가설:** Coverage가 이미지 특징의 대표성을 확보하고 Sensitivity가 Projector에 민감한 특징을 우선 보존하면서, 문자 인식에 필요한 일부 특징이 더 효과적으로 남았을 가능성이 있다. 전체 TextVQA에서 Ours Post − Coverage-only Post는 11.1% / 22.2% 유지율에서 각각 +3.20%p / +2.57%p였으나 두 95% 신뢰구간은 0을 포함했다. 정성적 사례는 이 가설과 일치하지만 인과관계를 증명하지는 않는다.
 
