@@ -18,10 +18,10 @@ Copyright (c) 2025 Zoom Communications, Inc. 원본 소스에 표시된 작성�
 
 DivPrune의 Max–Min 초기화 코드를 참고했다. 고정 루트 라이선스는 CC BY-NC 4.0이며 참조 LLaVA 파일에는 Apache-2.0 헤더가 있다. DivPrune에서 추가한 코드에 어떤 고지가 적용되는지는 미확정이다. 따라서 `src/pruning/diversity.py`, `src/pruning/selectors.py`, `tests/test_selectors.py`는 공개 대상에서 제외하고 원본을 로컬에 보존했다. 공개 집계는 전체 보관 실험 결과를 기록한다. [DivPrune 루트 라이선스](https://github.com/vbdi/divprune/blob/799e2d950aa01ba7860907f5a6d86061f885dca6/LICENSE) · [고정 참조 파일](https://raw.githubusercontent.com/vbdi/divprune/799e2d950aa01ba7860907f5a6d86061f885dca6/LLaVA/llava/model/llava_arch.py)
 
-PyTorch, NumPy, SciPy는 별도로 설치하며 각자의 이용 조건을 따른다. 이 패키지는 의존성의 소스나 바이너리, 모델 가중치, 벤치마크 이미지, 원본 데이터를 배포하지 않는다.
+PyTorch, NumPy, SciPy는 별도로 설치하며 각자의 이용 조건을 따른다. 이 패키지는 의존성의 소스나 바이너리, 모델 가중치 및 벤치마크 원본 데이터셋을 배포하지 않는다. 예외적으로 C14 및 F22-B의 원본 사진을 바탕으로 제작한 토큰 선택 시각화는 각 사진의 CC BY 2.0 조건에 따라 공개한다. [README 5절](README.md#5-sensitivity--coverage의-장점과-한계)에 사진별 저작자, 출처, 라이선스 및 수정 사항을 명시했다.
 
 <details>
-<summary>기존 영문 고지 원문 (Original third-party notices)</summary>
+<summary>시각화 추가 이전의 영문 고지 원문 (Original third-party notices, before the qualitative figures were added)</summary>
 
 # Third-party notices
 

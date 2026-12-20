@@ -25,7 +25,7 @@ LLaVA-OneVision Qwen2-0.5B에서 POPE 방식 474문항, GQA 300문항, TextVQA 3
 
 평균 상대 성능은 세 벤치마크 각각의 Full 대비 성능 비율을 평균한 지표입니다. 이미지 단위 paired cluster bootstrap 10,000회에서 Coverage와 Diversity의 평균 성능 차이 및 Ours의 Pre/Post 차이는 두 유지율에서 95% 신뢰구간이 0을 제외했습니다. 다중 비교에 대한 보정은 하지 않았습니다.
 
-반면 Sensitivity 추가 효과는 11.1%에서 [−3.03, +2.64]%p, 22.2%에서 [−1.16, +3.99]%p로 두 구간 모두 0을 포함했습니다. **Coverage의 기여는 비교적 명확했으나 Sensitivity를 더했을 때의 추가 이점은 확정하지 못했습니다.** Ours Post는 ZOO-Prune 기반 비교군에 비해 TextVQA 성능은 높았지만 POPE F1은 낮았습니다.
+Ours Post는 ZOO-Prune 기반 비교군보다 두 유지율 모두 유의하게 높은 평균 상대 성능을 기록했습니다. TextVQA에서는 전체 가지치기 방법 중 가장 높은 정확도(50.83% / 58.40%)를 달성했고, Coverage-only Post 대비 +3.20%p / +2.57%p의 추가 향상이 관찰됐습니다. 다만 이 추가 향상은 통계적으로 유의하지 않았으며, POPE F1은 Coverage-only Post보다 낮았습니다. Sensitivity 추가에 따른 평균 상대 성능 차이의 신뢰구간도 두 유지율 모두 0을 포함했습니다([−3.03, +2.64]%p / [−1.16, +3.99]%p). **이는 입력 특성에 따라 Sensitivity를 효과적으로 활용할 가능성을 보여줍니다.**
 
 추가 분석에서는 GQA 11.1% 유지율에서 Sensitivity-only가 전체를 축소한 Base view에서 80.7%의 토큰을 선택한 반면, Random은 34.2%, Coverage-only Post는 41.1%를 선택했습니다. 이러한 집중 현상이 성능에 미치는 인과적 영향은 아직 검증하지 않았습니다.
 

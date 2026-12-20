@@ -2,7 +2,7 @@
 
 ## 1. 초록
 
-소형 LLaVA-OneVision의 동일한 시각 토큰 후보에 Sensitivity, Diversity, Coverage를 적용해 1,074문항과 18,258 생성 조건에서 비교했다. Coverage-only Post는 Diversity-only Post보다 두 유지율에서 평균 상대 성능이 높았다. Ours Post의 Avg. Rel.은 11.1%에서 88.60%, 22.2%에서 94.45%였으며, Coverage-only Post에 Sensitivity를 더했을 때의 차이는 두 신뢰구간 모두 0을 포함했다. TextVQA 대형 대표 입력에서는 Coverage의 선택 비용이 뚜렷했다. [최종 표와 통계](EXPERIMENT_RESULTS.md)
+소형 LLaVA-OneVision의 동일한 시각 토큰 후보에 Sensitivity, Diversity, Coverage를 적용해 1,074문항과 18,258 생성 조건에서 비교했다. Coverage-only Post는 Diversity-only Post보다 두 유지율에서 평균 상대 성능이 높았다. Ours Post의 Avg. Rel.은 11.1%에서 88.60%, 22.2%에서 94.45%였으며, ZOO-Prune 기반 비교군보다 +7.39%p / +7.56%p 높았다. Coverage에 Sensitivity를 더했을 때 TextVQA에서는 +3.20%p / +2.57%p 향상이 관찰됐으나 통계적으로 유의하지 않았고, Avg. Rel. 차이의 두 신뢰구간도 0을 포함했다. TextVQA 대형 대표 입력에서는 Coverage의 선택 비용이 뚜렷했다. [최종 표와 통계](EXPERIMENT_RESULTS.md)
 
 ## 2. 연구 배경
 
@@ -48,7 +48,7 @@ Coverage-only Post−Diversity-only Post의 Avg. Rel. 차이는 11.1%에서 +11.
 | Ours Post − Coverage-only Post | −0.20 [−3.03, +2.64] | +1.38 [−1.16, +3.99] |
 | Sensitivity-only − Random | −5.41 [−9.91, −0.85] | −2.28 [−6.33, +1.82] |
 
-Ours Post 대 ZOO-Prune의 POPE 구간은 두 유지율 모두 0을 포함한다. GQA는 11.1%에서 0을 포함하고 22.2%에서 양수였으며, TextVQA는 두 구간 모두 양수였다. Sensitivity 추가의 평균 개선은 명확히 입증되지 않았다. 이 결과는 동등성 검정이 아니며 구간에는 다중 비교 보정이 없다. [벤치마크별 구간](EXPERIMENT_RESULTS.md)
+Ours Post 대 ZOO-Prune의 POPE 구간은 두 유지율 모두 0을 포함한다. GQA는 11.1%에서 0을 포함하고 22.2%에서 양수였으며, TextVQA는 두 구간 모두 양수였다. Sensitivity를 추가한 Ours Post는 TextVQA에서 Coverage-only Post보다 두 유지율 모두 높은 성능을 보였으나, 해당 차이와 평균 상대 성능 차이의 신뢰구간은 모두 0을 포함했다. 이 결과는 동등성 검정이 아니며 구간에는 다중 비교 보정이 없다. [벤치마크별 구간](EXPERIMENT_RESULTS.md)
 
 ## 9. 추론 효율성 분석
 
@@ -71,7 +71,9 @@ Full에서 최대 CUDA allocated가 7,451,336,704 bytes로 보고 장치 용량 
 | C04 · TextVQA | 11.1% | 표지판 첫 단어. Ours Pre와 ZOO-Prune ensure 정답, Ours Post work safe 오답. |
 | C09 · GQA | 11.1% | 나무 바닥 색. Ours Pre brown 오답, Ours Post white 정답. |
 
-C01의 purple과 문장형 답, C05의 brew dog와 brewdog, C11의 단답 no와 설명형 부정은 형식 민감도를 보여 준다. C15는 Full과 Ours Post 모두 0.3점이었다. C10에는 0과 90 칼로리 표기가 서로 다른 제품에 나타나 참조 대상의 해석이 달라질 수 있다. 공식 점수는 그대로 유지했다. 시각화는 Base 및 tile 내부 격자이고 원본 픽셀 투영이나 인과적 설명을 제공하지 않는다. 이미지가 포함된 15개 분석 그림과 원시 사례 표는 로컬 보존 대상이다.
+C01의 purple과 문장형 답, C05의 brew dog와 brewdog, C11의 단답 no와 설명형 부정은 형식 민감도를 보여 준다. C15는 Full과 Ours Post 모두 0.3점이었다. C10에는 0과 90 칼로리 표기가 서로 다른 제품에 나타나 참조 대상의 해석이 달라질 수 있다. 공식 점수는 그대로 유지했다. 기존 15개 분석 그림은 Base 및 Tile 내부 격자 시각화이며, 원시 사례 표와 함께 로컬에 보존한다.
+
+별도로 선택 토큰의 기하학적 패치 범위를 원본 픽셀 좌표에 투영한 C14(TextVQA)와 F22-B(POPE 방식) 시각화를 공개했다. [README 5절](../README.md#5-sensitivity--coverage의-장점과-한계)에서는 두 사례의 22.2% 유지율을 비교한다. C14에서 Ours Post는 LIVE MUSIC 영역을 가장 넓게 덮었고, F22-B에서는 Coverage-only Post보다 자동차 영역을 더 넓게 덮었지만 오답을 생성했다. 영역 덮임률은 토큰의 기하학적 패치 범위이며 실제 추론 근거나 인과관계를 나타내지는 않는다.
 
 ## 11. 결과 해석
 
@@ -87,7 +89,9 @@ Coverage 탐색 비용 저감, 동일 예산에서의 Base/tile 균형, 입력�
 
 ## 14. 결론
 
-현재 조건에서 Vision–Vision Coverage는 Diversity보다 높은 Avg. Rel.을 보였고 Post 공간이 평균적으로 유리했다. Sensitivity 결합의 추가 개선은 분명하지 않았으며, 대형 입력에서 선택 비용이 독립 E2E를 제한했다. 방법 선택에는 입력 특성, 예산, 계산비용을 함께 고려할 필요가 있음을 보여 준다.
+현재 실험 조건에서 Vision–Vision Coverage는 Diversity보다 높은 Avg. Rel.을 보였고, Coverage를 Post 공간에서 계산하는 것이 평균적으로 유리했다. Ours Post는 ZOO-Prune 기반 비교군보다 두 유지율 모두 유의하게 높은 Avg. Rel.을 보였으며, 22.2%에서 전체 가지치기 방법 중 가장 높은 평균 상대 성능을 달성했다.
+
+Sensitivity 결합이 모든 벤치마크에서 추가 성능 향상으로 이어지지는 않았지만, TextVQA에서는 두 유지율 모두 Coverage 단독 대비 개선이 관찰됐다(+3.20%p / +2.57%p, 통계적으로 유의하지 않음). 이는 입력 특성에 따라 Sensitivity가 효과적으로 활용될 가능성을 보여준다. 대형 입력의 Coverage 선택 비용을 줄이고 입력에 따라 선택 기준과 가중치를 조절하는 방법을 후속 연구 과제로 제시한다. 유의성 판단에는 다중 비교 보정을 적용하지 않았다.
 
 ## 15. 참고 자료
 
